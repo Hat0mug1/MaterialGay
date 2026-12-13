@@ -27,6 +27,24 @@
       </div>
     </div>
 
+    <!-- Account / Sync Panel -->
+    <section class="auth-panel" aria-label="Account login">
+      <div class="auth-heading">
+        <strong>MY★PORTAL MEMBER LOGIN</strong>
+        <span id="auth-status" role="status">Please log in to sync your lists.</span>
+      </div>
+      <form id="auth-form" class="auth-form">
+        <label class="sr-only" for="auth-email">Email address</label>
+        <input id="auth-email" class="classic-input" type="email" autocomplete="email" placeholder="Email address" required>
+        <label class="sr-only" for="auth-password">Password</label>
+        <input id="auth-password" class="classic-input" type="password" autocomplete="current-password" placeholder="Password (6+ characters)" minlength="6" required>
+        <button type="submit" id="login-button" class="classic-btn">LOG IN</button>
+        <button type="button" id="signup-button" class="classic-btn">CREATE ACCOUNT</button>
+        <button type="button" id="logout-button" class="classic-btn" hidden>LOG OUT</button>
+      </form>
+      <p id="auth-message" class="auth-message" aria-live="polite">Create an account once, then use the same login on your phone and PC.</p>
+    </section>
+
     <!-- Folder Tabs -->
     <nav class="folder-tabs">
       <a href="#weather-hero" class="tab active">Welcome</a>
@@ -42,14 +60,14 @@
     <div class="gray-search-bar">
       <form id="quick-add-form" class="search-form">
         <label for="quick-category"><strong>Search / Add</strong></label>
-        <select id="quick-category" class="classic-select">
+        <select id="quick-category" class="task-entry-control classic-select">
           <option value="urgent">Urgent List</option>
           <option value="later">Later List</option>
           <option value="place">Places to Go</option>
         </select>
         <span>for:</span>
-        <input type="text" id="quick-input" class="classic-input" placeholder="Enter task or destination...">
-        <button type="submit" class="classic-btn">GO!</button>
+        <input type="text" id="quick-input" class="task-entry-control classic-input" placeholder="Enter task or destination...">
+        <button type="submit" class="classic-btn task-entry-control">GO!</button>
       </form>
     </div>
 
@@ -203,8 +221,8 @@
                 <span class="new-badge">NEW Item!</span>
               </div>
               <div class="inline-add">
-                <input type="text" id="urgent-input" class="classic-input" placeholder="Urgent task...">
-                <button onclick="addTask('urgent')" class="classic-btn">Add</button>
+                <input type="text" id="urgent-input" class="task-entry-control classic-input" placeholder="Urgent task...">
+                <button onclick="addTask('urgent')" class="classic-btn task-entry-control">Add</button>
               </div>
               <ul id="urgent-list" class="item-list"></ul>
             </div>
@@ -215,8 +233,8 @@
                 <span class="list-title">Do Later</span>
               </div>
               <div class="inline-add">
-                <input type="text" id="later-input" class="classic-input" placeholder="Future task...">
-                <button onclick="addTask('later')" class="classic-btn">Add</button>
+                <input type="text" id="later-input" class="task-entry-control classic-input" placeholder="Future task...">
+                <button onclick="addTask('later')" class="classic-btn task-entry-control">Add</button>
               </div>
               <ul id="later-list" class="item-list"></ul>
             </div>
@@ -247,8 +265,8 @@
             </div>
 
             <div class="inline-add" style="margin-top:6px;">
-              <input type="text" id="place-input" class="classic-input" placeholder="Add spot...">
-              <button onclick="addTask('place')" class="classic-btn">Add</button>
+              <input type="text" id="place-input" class="task-entry-control classic-input" placeholder="Add spot...">
+              <button onclick="addTask('place')" class="classic-btn task-entry-control">Add</button>
             </div>
             <ol id="place-list" class="numbered-place-list"></ol>
           </div>
@@ -263,8 +281,8 @@
 
         <!-- Graphic Promo Ad Box 2 -->
         <div class="retro-ad-box ad-cream">
-          <div class="ad-ribbon">LOCAL STORAGE</div>
-          <p><strong>100% Private!</strong><br>Your lists stay right inside this browser.</p>
+          <div class="ad-ribbon">CLOUD SYNC</div>
+          <p><strong>YOUR PORTAL, ANYWHERE!</strong><br>Sign in to sync your lists across devices.</p>
         </div>
 
       </aside>
@@ -278,6 +296,7 @@
     </footer>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="script.js"></script>
 </body>
 </html>

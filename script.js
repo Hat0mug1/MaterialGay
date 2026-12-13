@@ -237,16 +237,184 @@ document.getElementById('city-select').addEventListener('change', fetchWeather);
 fetchWeather();
 
 // ==========================================
-// 4. To-Do & Places Manager (LocalStorage)
+// 4. MY★PORTAL Account + Supabase Task Manager
 // ==========================================
-const portalLists = JSON.parse(localStorage.getItem('walmart_portal_lists')) || {
-  urgent: [{ text: 'Deploy site to Netlify Drop', done: false }],
-  later: [{ text: 'Clean up desktop folders', done: false }],
-  place: [{ text: 'Retro Coffee Shop', done: false }]
-};
+// These are public browser credentials. Never put a service_role / sb_secret key here.
+const SUPABASE_URL = 'https://dbjobpcxgdleavwusjxp.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_KJBOvcDlqE_jAGcdMtLzPQ__ML5D83H';
 
-function saveLists() {
-  localStorage.setItem('walmart_portal_lists', JSON.stringify(portalLists));
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+let currentUser = null;
+let lastLoadedUserId = null;
+let portalLists = { urgent: [], later: [], place: [] };
+
+const authForm = document.getElementById('auth-form');
+const authEmail = document.getElementById('auth-email');
+const authPassword = document.getElementById('auth-password');
+const authStatus = document.getElementById('auth-status');
+const authMessage = document.getElementById('auth-message');
+const loginButton = document.getElementById('login-button');
+const signupButton = document.getElementById('signup-button');
+const logoutButton = document.getElementById('logout-button');
+
+function setAuthMessage(message, isError = false) {
+  authMessage.textContent = message;
+  authMessage.classList.toggle('is-error', isError);
+}
+
+function setAuthUI(user) {
+  currentUser = user;
+  const loggedIn = Boolean(user);
+  authStatus.textContent = loggedIn
+    ? `SIGNED IN: ${user.email}`
+    : 'Please log in to sync your lists.';
+  authEmail.hidden = loggedIn;
+  authPassword.hidden = loggedIn;
+  loginButton.hidden = loggedIn;
+  signupButton.hidden = loggedIn;
+  logoutButton.hidden = !loggedIn;
+  document.querySelectorAll('.task-entry-control').forEach(el => {
+    el.disabled = !loggedIn;
+  });
+  if (!loggedIn) {
+    portalLists = { urgent: [], later: [], place: [] };
+    renderLists();
+    setAuthMessage('Log in or create an account to view and sync your personal lists.');
+  }
+}
+
+async function migrateOldLocalTasks(user) {
+  const migrationKey = `walmart_portal_migrated_${user.id}`;
+  if (localStorage.getItem(migrationKey)) return;
+
+  const oldData = localStorage.getItem('walmart_portal_lists');
+  if (!oldData) {
+    localStorage.setItem(migrationKey, 'yes');
+    return;
+  }
+
+  try {
+    const oldLists = JSON.parse(oldData);
+    const rows = [];
+    ['urgent', 'later', 'place'].forEach(category => {
+      (Array.isArray(oldLists[category]) ? oldLists[category] : []).forEach(item => {
+        if (item && typeof item.text === 'string' && item.text.trim()) {
+          rows.push({
+            user_id: user.id,
+            category,
+            text: item.text.trim(),
+            done: Boolean(item.done)
+          });
+        }
+      });
+    });
+
+    if (rows.length) {
+      const { error } = await supabaseClient.from('portal_tasks').insert(rows);
+      if (error) throw error;
+    }
+    localStorage.setItem(migrationKey, 'yes');
+    setAuthMessage('Your previous browser lists have been imported to your account.');
+  } catch (error) {
+    console.error('Task migration failed:', error);
+    setAuthMessage('Could not import your previous browser lists. Your cloud lists are still available.', true);
+  }
+}
+
+async function loadLists() {
+  if (!currentUser) return;
+  const { data, error } = await supabaseClient
+    .from('portal_tasks')
+    .select('id, category, text, done, created_at')
+    .eq('user_id', currentUser.id)
+    .order('created_at', { ascending: true });
+
+  if (error) {
+    console.error('Could not load tasks:', error);
+    setAuthMessage(`Could not load your lists: ${error.message}`, true);
+    return;
+  }
+
+  portalLists = { urgent: [], later: [], place: [] };
+  (data || []).forEach(item => {
+    if (portalLists[item.category]) portalLists[item.category].push(item);
+  });
+  renderLists();
+}
+
+async function handleSignUp() {
+  const email = authEmail.value.trim();
+  const password = authPassword.value;
+  if (!email || password.length < 6) {
+    setAuthMessage('Enter a valid email and a password with at least 6 characters.', true);
+    return;
+  }
+
+  signupButton.disabled = true;
+  setAuthMessage('Creating your account...');
+  const { data, error } = await supabaseClient.auth.signUp({
+    email,
+    password,
+    options: { emailRedirectTo: window.location.origin + window.location.pathname }
+  });
+  signupButton.disabled = false;
+
+  if (error) {
+    setAuthMessage(error.message, true);
+  } else if (data.session) {
+    setAuthMessage('Account created! You are now logged in.');
+  } else {
+    setAuthMessage('Account created! Check your email and click the confirmation link, then return here and log in.');
+  }
+}
+
+async function handleLogin(event) {
+  event.preventDefault();
+  const email = authEmail.value.trim();
+  const password = authPassword.value;
+  loginButton.disabled = true;
+  setAuthMessage('Logging in...');
+
+  const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  loginButton.disabled = false;
+  if (error) setAuthMessage(error.message, true);
+}
+
+async function handleLogout() {
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) setAuthMessage(error.message, true);
+  else setAuthMessage('You have been logged out.');
+}
+
+async function onSignedIn(user) {
+  if (!user) {
+    lastLoadedUserId = null;
+    setAuthUI(null);
+    return;
+  }
+  if (lastLoadedUserId === user.id) return;
+  lastLoadedUserId = user.id;
+  setAuthUI(user);
+  await migrateOldLocalTasks(user);
+  await loadLists();
+}
+
+authForm.addEventListener('submit', handleLogin);
+signupButton.addEventListener('click', handleSignUp);
+logoutButton.addEventListener('click', handleLogout);
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  const user = session?.user || null;
+  // Defer database calls until after the auth callback completes.
+  setTimeout(() => onSignedIn(user), 0);
+});
+
+async function saveLists() {
+  // Task changes are written directly to Supabase by each action below.
 }
 
 function renderLists() {
@@ -254,28 +422,27 @@ function renderLists() {
     const ul = document.getElementById(`${type}-list`);
     ul.innerHTML = '';
 
-    portalLists[type].forEach((item, index) => {
+    portalLists[type].forEach(item => {
       const li = document.createElement('li');
       li.innerHTML = `
         <label class="item-label">
-          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleTask('${type}', ${index})">
+          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleTask('${type}', '${item.id}')">
           <span class="${item.done ? 'done-item' : ''}">${escapeHtml(item.text)}</span>
         </label>
-        <button class="remove-link" onclick="deleteTask('${type}', ${index})">[x]</button>
+        <button class="remove-link" onclick="deleteTask('${type}', '${item.id}')">[x]</button>
       `;
       ul.appendChild(li);
     });
   });
 
-  // Render Places as Amazon-style Numbered Top Picks List
   const placeOl = document.getElementById('place-list');
   placeOl.innerHTML = '';
-  portalLists.place.forEach((item, index) => {
+  portalLists.place.forEach(item => {
     const li = document.createElement('li');
     li.innerHTML = `
       <div class="place-row">
-        <a href="#" onclick="toggleTask('place', ${index}); return false;" class="${item.done ? 'done-item' : ''}">${escapeHtml(item.text)}</a>
-        <button class="remove-link" onclick="deleteTask('place', ${index})">[x]</button>
+        <a href="#" onclick="toggleTask('place', '${item.id}'); return false;" class="${item.done ? 'done-item' : ''}">${escapeHtml(item.text)}</a>
+        <button class="remove-link" onclick="deleteTask('place', '${item.id}')">[x]</button>
       </div>
     `;
     placeOl.appendChild(li);
@@ -286,31 +453,61 @@ function renderLists() {
   document.getElementById('count-place').textContent = `${portalLists.place.filter(i => !i.done).length} Spots!`;
 }
 
-function addTask(type, customText = null) {
+async function addTask(type, customText = null) {
+  if (!currentUser) {
+    setAuthMessage('Please log in before adding a task.', true);
+    return;
+  }
   const input = document.getElementById(`${type}-input`);
   const text = customText !== null ? customText.trim() : input.value.trim();
   if (!text) return;
 
-  portalLists[type].push({ text: text, done: false });
+  const { error } = await supabaseClient.from('portal_tasks').insert({
+    user_id: currentUser.id,
+    category: type,
+    text,
+    done: false
+  });
+  if (error) {
+    setAuthMessage(`Could not save task: ${error.message}`, true);
+    return;
+  }
   if (customText === null) input.value = '';
-  saveLists();
-  renderLists();
+  await loadLists();
 }
 
-function toggleTask(type, index) {
-  portalLists[type][index].done = !portalLists[type][index].done;
-  saveLists();
-  renderLists();
+async function toggleTask(type, id) {
+  if (!currentUser) return;
+  const item = portalLists[type].find(task => task.id === id);
+  if (!item) return;
+  const { error } = await supabaseClient
+    .from('portal_tasks')
+    .update({ done: !item.done })
+    .eq('id', id)
+    .eq('user_id', currentUser.id);
+  if (error) {
+    setAuthMessage(`Could not update task: ${error.message}`, true);
+    return;
+  }
+  await loadLists();
 }
 
-function deleteTask(type, index) {
-  portalLists[type].splice(index, 1);
-  saveLists();
-  renderLists();
+async function deleteTask(type, id) {
+  if (!currentUser) return;
+  const { error } = await supabaseClient
+    .from('portal_tasks')
+    .delete()
+    .eq('id', id)
+    .eq('user_id', currentUser.id);
+  if (error) {
+    setAuthMessage(`Could not delete task: ${error.message}`, true);
+    return;
+  }
+  await loadLists();
 }
 
 function escapeHtml(str) {
-  return str.replace(/[&<>"']/g, m => ({
+  return String(str).replace(/[&<>"']/g, m => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[m]));
 }
@@ -330,4 +527,12 @@ document.getElementById('quick-add-form').addEventListener('submit', e => {
   });
 });
 
-renderLists();
+// Start with empty lists until Supabase confirms an authenticated user.
+setAuthUI(null);
+supabaseClient.auth.getSession().then(({ data, error }) => {
+  if (error) {
+    setAuthMessage(`Could not check login status: ${error.message}`, true);
+    return;
+  }
+  onSignedIn(data.session?.user || null);
+});

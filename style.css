@@ -689,3 +689,38 @@ a:hover {
   font-size: 11px;
   color: #555555;
 }
+
+/* Account panel — compact early-2000s portal styling */
+.auth-panel {
+  margin: 5px 0 7px;
+  padding: 7px 9px 6px;
+  border: 1px solid #7f9db9;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  background: linear-gradient(to bottom, #eef5ff 0%, #d8e6f5 100%);
+  box-shadow: 1px 1px 0 #667788;
+}
+.auth-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 5px;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #003366;
+  font-size: 11px;
+}
+.auth-heading span { color: #333333; font-size: 10px; font-weight: normal; }
+.auth-form { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.auth-form .classic-input { min-width: 150px; flex: 1 1 170px; }
+.auth-message { margin: 5px 0 0; color: #333333; font-size: 11px; }
+.auth-message.is-error { color: #a00000; font-weight: bold; }
+.auth-panel [hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.task-entry-control:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 560px) {
+  .auth-heading { display: block; }
+  .auth-heading span { display: block; margin-top: 3px; }
+  .auth-form .classic-input { flex-basis: 100%; }
+}
