@@ -1,0 +1,691 @@
+/* Ultra-Dense 2002 Web Portal Layout (3-Column + Tight Tracking + Retro Graphics) */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #ffffff;
+  color: #000000;
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-size: 13px;
+  line-height: 1.22;
+  letter-spacing: -0.2px;
+}
+
+a {
+  color: #003399;
+  text-decoration: underline;
+}
+
+a:hover {
+  color: #cc0000;
+}
+
+.page-wrapper {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 4px 8px 16px;
+}
+
+/* Top Compact Header */
+.top-utility {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 2px 0 4px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.custom-logo-img {
+  height: 54px;
+  width: auto;
+  display: block;
+  border: 2px outset #99badd;
+}
+
+.utility-right {
+  text-align: right;
+}
+
+.utility-links {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 10px;
+  color: #444444;
+  margin-bottom: 2px;
+}
+
+.top-date-stamp {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 12px;
+  font-weight: bold;
+  color: #000000;
+}
+
+/* Folder Tabs (Tight & Punchy) */
+.folder-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  border-bottom: 3px solid #004c91;
+}
+
+.folder-tabs .tab {
+  font-family: Arial, Helvetica, sans-serif;
+  background: linear-gradient(to bottom, #1b6ec2 0%, #004c91 100%);
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 10.5px;
+  letter-spacing: -0.2px;
+  padding: 4px 9px;
+  border-top-left-radius: 5px;
+  border-top-right-radius: 5px;
+  border: 1px solid #003366;
+  border-bottom: none;
+}
+
+.folder-tabs .tab:hover,
+.folder-tabs .tab.active {
+  background: #003366;
+  color: #ffff99;
+}
+
+/* Gray Search Bar */
+.gray-search-bar {
+  background-color: #cccccc;
+  border-bottom: 1px solid #888888;
+  padding: 4px 8px;
+}
+
+.search-form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 11px;
+}
+
+.classic-select,
+.classic-input {
+  border: 1px solid #7f9db9;
+  background-color: #ffffff;
+  padding: 2px 4px;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 13px;
+  color: #000000;
+}
+
+.search-form .classic-input {
+  flex: 1;
+  min-width: 150px;
+}
+
+.classic-btn {
+  background: linear-gradient(to bottom, #ffffff 0%, #d4d4d4 100%);
+  border: 1px solid #555555;
+  border-radius: 3px;
+  padding: 2px 8px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 10.5px;
+  font-weight: bold;
+  color: #003366;
+  cursor: pointer;
+}
+
+.classic-btn:active {
+  background: #bbbbbb;
+}
+
+.full-w {
+  width: 100%;
+}
+
+/* Promo Strip with Mini Graphic */
+.promo-strip {
+  background-color: #f2f2f2;
+  border-bottom: 1px solid #bbbbbb;
+  padding: 3px 8px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+/* Dense 3-Column Layout (175px | 1fr | 200px) */
+.dense-3col {
+  display: grid;
+  grid-template-columns: 175px 1fr 205px;
+  gap: 10px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .dense-3col {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Left Cream-Yellow Sidebar */
+.left-sidebar {
+  background-color: #ffffcc;
+  border: 1px solid #99badd;
+  border-radius: 6px;
+  overflow: hidden;
+  padding-bottom: 8px;
+}
+
+.sidebar-header {
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: #005599;
+  color: #ffffff;
+  font-weight: bold;
+  font-size: 11px;
+  padding: 4px 8px;
+}
+
+.sidebar-section {
+  padding: 5px 8px;
+  border-bottom: 1px dotted #cccc99;
+}
+
+.sidebar-section:last-of-type {
+  border-bottom: none;
+}
+
+.sidebar-cat-title {
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: bold;
+  color: #003399;
+  text-decoration: underline;
+  font-size: 10.5px;
+  margin-bottom: 3px;
+}
+
+.clock-box {
+  background-color: #ffffff;
+  border: 1px solid #99badd;
+  padding: 4px;
+  text-align: center;
+}
+
+.clock-date {
+  font-size: 11px;
+  font-weight: bold;
+  color: #222222;
+}
+
+.clock-time {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 17px;
+  font-weight: bold;
+  color: #cc0000;
+}
+
+.more-link {
+  margin-top: 3px;
+  font-size: 11px;
+}
+
+.sidebar-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.sidebar-links li {
+  margin-bottom: 2px;
+}
+
+.pink-stat {
+  color: #ff3399;
+  font-weight: bold;
+  font-style: italic;
+  font-size: 11px;
+}
+
+/* 88x31 Classic Web Badges */
+.badge-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.retro-badge-88x31 {
+  width: 110px;
+  border: 2px outset #ffffff;
+  outline: 1px solid #333333;
+  padding: 2px 4px;
+  text-align: center;
+  font-family: Arial, sans-serif;
+  font-size: 9px;
+  line-height: 1.1;
+}
+
+.retro-badge-88x31 strong {
+  display: block;
+  font-size: 9.5px;
+}
+
+.badge-blue {
+  background: #003399;
+  color: #ffffff;
+}
+
+.badge-gold {
+  background: #ffcc00;
+  color: #000000;
+}
+
+/* Center Welcome Graphic Strip */
+.welcome-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #dddddd;
+}
+
+.welcome-sub {
+  font-family: Arial, sans-serif;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: #666666;
+  font-weight: bold;
+}
+
+.welcome-main {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 19px;
+  color: #004c91;
+  font-weight: normal;
+  line-height: 1.05;
+}
+
+/* Hero Card */
+.hero-card {
+  border: 1px solid #004c91;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.hero-top {
+  background-image: linear-gradient(to right, rgba(0, 15, 45, 0.72), rgba(0, 25, 70, 0.45)), url("hero.png");
+  background-size: cover;
+  background-position: center bottom;
+  color: #ffffff;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hero-graphic {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 8px;
+  width: 68px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hero-copy h1 {
+  margin: 0 0 3px;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 20px;
+  font-weight: bold;
+  color: #ffffff;
+  text-shadow: 1px 1px 3px #000000, 0 0 6px #000000;
+}
+
+.hero-copy p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.25;
+  color: #f0f6ff;
+  text-shadow: 1px 1px 2px #000000;
+}
+
+.hero-bottom-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background-color: #ffffff;
+  padding: 6px;
+  gap: 4px;
+  text-align: center;
+}
+
+.hero-stat-item {
+  border-right: 1px solid #dddddd;
+  padding: 2px;
+}
+
+.hero-stat-item:last-child {
+  border-right: none;
+}
+
+.stat-label {
+  color: #003399;
+  text-decoration: underline;
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.stat-price-red {
+  color: #cc0000;
+  font-size: 17px;
+  font-weight: bold;
+}
+
+/* Section Blue Header Bar */
+.content-section {
+  margin-bottom: 10px;
+}
+
+.blue-section-bar {
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: #004c91;
+  color: #ffffff;
+  font-weight: bold;
+  font-size: 11px;
+  padding: 3px 8px;
+  margin-bottom: 5px;
+}
+
+/* Dense Data Tables */
+.table-scroll {
+  max-height: 195px;
+  overflow-y: auto;
+  border: 1px solid #bbbbbb;
+}
+
+.classic-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 13.5px;
+  text-align: center;
+}
+
+.classic-table th {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 10.5px;
+  background-color: #e6eef8;
+  color: #003366;
+  border: 1px solid #bbbbbb;
+  padding: 3px 4px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.classic-table td {
+  border: 1px solid #dddddd;
+  padding: 2px 4px;
+}
+
+.classic-table tr:nth-child(even) {
+  background-color: #f7faff;
+}
+
+.condition-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.twc-icon {
+  display: inline-block;
+  vertical-align: middle;
+  filter: drop-shadow(1px 1px 1px rgba(0, 0, 0, 0.35));
+}
+
+.red-bold { color: #cc0000; font-weight: bold; }
+.blue-bold { color: #004c91; font-weight: bold; }
+
+/* Two-Column Lists in Center */
+.two-list-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .two-list-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.list-card {
+  border: 1px solid #bbbbbb;
+  padding: 6px;
+  background-color: #ffffff;
+}
+
+.list-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+  border-bottom: 1px solid #dddddd;
+  padding-bottom: 2px;
+}
+
+.list-title {
+  font-weight: bold;
+  color: #003399;
+  text-decoration: underline;
+  font-size: 13.5px;
+}
+
+.new-badge {
+  font-family: Arial, sans-serif;
+  background-color: #ffff00;
+  color: #cc0066;
+  border: 1px solid #cc0066;
+  font-size: 9px;
+  font-weight: bold;
+  font-style: italic;
+  padding: 0 4px;
+  transform: rotate(-3deg);
+}
+
+.inline-add {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 5px;
+}
+
+.inline-add .classic-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.item-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.item-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 3px 0;
+  border-bottom: 1px dotted #cccccc;
+  font-size: 13px;
+  gap: 4px;
+}
+
+.item-list li:last-child {
+  border-bottom: none;
+}
+
+.item-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  word-break: break-word;
+  cursor: pointer;
+}
+
+.done-item {
+  text-decoration: line-through;
+  color: #888888;
+  font-style: italic;
+}
+
+.remove-link {
+  font-family: Arial, sans-serif;
+  color: #cc0000;
+  font-size: 10px;
+  cursor: pointer;
+  text-decoration: underline;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+/* COLUMN 3: Right Sidebar (Amazon "Top Sellers" Style) */
+.right-box {
+  border: 1px solid #99badd;
+  background-color: #ffffff;
+  margin-bottom: 8px;
+}
+
+.right-box-header {
+  font-family: Arial, sans-serif;
+  background-color: #e6eef8;
+  color: #003366;
+  font-weight: bold;
+  font-size: 11px;
+  padding: 4px 7px;
+  border-bottom: 1px solid #99badd;
+}
+
+.right-box-body {
+  padding: 6px;
+}
+
+.mini-hero-thumb {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background-color: #f8faff;
+  border: 1px solid #dddddd;
+  padding: 4px;
+}
+
+.thumb-caption {
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.red-price {
+  display: block;
+  color: #cc0000;
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.numbered-place-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+}
+
+.numbered-place-list li {
+  padding: 3px 0;
+  border-bottom: 1px dotted #cccccc;
+}
+
+.numbered-place-list li:last-child {
+  border-bottom: none;
+}
+
+.place-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Graphic Promo Ad Boxes in Right Column */
+.retro-ad-box {
+  border: 2px outset #cccccc;
+  padding: 7px;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.ad-navy {
+  background: linear-gradient(to bottom, #003366, #0055aa);
+  color: #ffffff;
+}
+
+.ad-top-tag {
+  font-family: Arial, sans-serif;
+  font-size: 9px;
+  background: #ffcc00;
+  color: #000000;
+  font-weight: bold;
+  display: inline-block;
+  padding: 1px 5px;
+  margin-bottom: 3px;
+}
+
+.ad-big-text {
+  font-family: "Arial Black", sans-serif;
+  font-size: 18px;
+  line-height: 1.05;
+  color: #ffff66;
+  text-shadow: 1px 1px 0 #000000;
+}
+
+.ad-sub-text {
+  font-size: 11px;
+  margin-top: 3px;
+  color: #dceeff;
+}
+
+.ad-cream {
+  background-color: #ffffcc;
+  font-size: 12px;
+}
+
+.ad-ribbon {
+  font-family: Arial, sans-serif;
+  font-size: 9px;
+  font-weight: bold;
+  color: #ffffff;
+  background: #cc0000;
+  padding: 1px 4px;
+  margin-bottom: 3px;
+}
+
+.ad-cream p {
+  margin: 0;
+}
+
+/* Footer */
+.site-footer {
+  margin-top: 14px;
+  padding-top: 6px;
+  border-top: 2px solid #004c91;
+  text-align: center;
+  font-size: 11px;
+  color: #555555;
+}

@@ -1,0 +1,333 @@
+// ==========================================
+// 1. Live System Clock
+// ==========================================
+function updateClock() {
+  const now = new Date();
+  const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  const fullMonths = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const fullDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+  const mon = months[now.getMonth()];
+  const d = String(now.getDate()).padStart(2, '0');
+  const y = now.getFullYear();
+
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const ss = String(now.getSeconds()).padStart(2, '0');
+
+  document.getElementById('clock-date').textContent = `${mon} ${d}, ${y}`;
+  document.getElementById('clock-time').textContent = `${hh}:${mm}:${ss}`;
+  document.getElementById('top-date-stamp').textContent = `${fullDays[now.getDay()]}, ${fullMonths[now.getMonth()]} ${now.getDate()}, ${y}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ==========================================
+// 2. 2000s "The Weather Channel" Style Glossy/3D SVG Icons
+// ==========================================
+function createRetroWeatherSvg(type, size = 24) {
+  const uid = Math.random().toString(36).substring(2, 7);
+
+  const defs = `
+    <defs>
+      <radialGradient id="sunGrad_${uid}" cx="38%" cy="35%" r="60%">
+        <stop offset="0%" stop-color="#ffffaa"/>
+        <stop offset="45%" stop-color="#ffd700"/>
+        <stop offset="85%" stop-color="#ff9900"/>
+        <stop offset="100%" stop-color="#cc6600"/>
+      </radialGradient>
+      <linearGradient id="cloudLight_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="55%" stop-color="#e2e8f0"/>
+        <stop offset="100%" stop-color="#94a3b8"/>
+      </linearGradient>
+      <linearGradient id="cloudDark_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#cbd5e1"/>
+        <stop offset="50%" stop-color="#64748b"/>
+        <stop offset="100%" stop-color="#334155"/>
+      </linearGradient>
+      <linearGradient id="boltGrad_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ffff66"/>
+        <stop offset="100%" stop-color="#ffaa00"/>
+      </linearGradient>
+    </defs>
+  `;
+
+  const sunRays = (cx, cy, rOuter, rInner) => {
+    let rays = '';
+    for (let i = 0; i < 12; i++) {
+      const angle = (i * 30) * Math.PI / 180;
+      const x1 = cx + Math.cos(angle) * rInner;
+      const y1 = cy + Math.sin(angle) * rInner;
+      const x2 = cx + Math.cos(angle) * rOuter;
+      const y2 = cy + Math.sin(angle) * rOuter;
+      rays += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ff9900" stroke-width="2.5" stroke-linecap="round"/>`;
+    }
+    return rays;
+  };
+
+  const cloudPath = (fillId, strokeColor, dx = 0, dy = 0, scale = 1) => `
+    <g transform="translate(${dx}, ${dy}) scale(${scale})">
+      <path d="M18,44 L48,44 C55,44 60,39 60,33 C60,27 55,22 49,22 C48,14 41,9 33,9 C26,9 20,13 18,19 C11,20 6,25 6,32 C6,39 11,44 18,44 Z"
+            fill="url(#${fillId}_${uid})" stroke="${strokeColor}" stroke-width="2" stroke-linejoin="round"/>
+    </g>
+  `;
+
+  let bodySvg = '';
+
+  if (type === 'clear') {
+    bodySvg = `
+      ${sunRays(32, 32, 28, 20)}
+      <circle cx="32" cy="32" r="16" fill="url(#sunGrad_${uid})" stroke="#b45309" stroke-width="1.8"/>
+    `;
+  } else if (type === 'partly') {
+    bodySvg = `
+      ${sunRays(24, 24, 21, 14)}
+      <circle cx="24" cy="24" r="12" fill="url(#sunGrad_${uid})" stroke="#b45309" stroke-width="1.5"/>
+      ${cloudPath('cloudLight', '#475569', 6, 10, 0.9)}
+    `;
+  } else if (type === 'cloudy') {
+    bodySvg = `
+      ${cloudPath('cloudDark', '#334155', 10, 2, 0.8)}
+      ${cloudPath('cloudLight', '#475569', 0, 10, 0.95)}
+    `;
+  } else if (type === 'fog') {
+    bodySvg = `
+      ${cloudPath('cloudLight', '#64748b', 2, 2, 0.88)}
+      <line x1="10" y1="46" x2="54" y2="46" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+      <line x1="16" y1="53" x2="48" y2="53" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+    `;
+  } else if (type === 'rain') {
+    bodySvg = `
+      ${cloudPath('cloudDark', '#1e293b', 2, 0, 0.94)}
+      <line x1="20" y1="45" x2="15" y2="56" stroke="#0284c7" stroke-width="2.6" stroke-linecap="round"/>
+      <line x1="31" y1="45" x2="26" y2="56" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>
+      <line x1="42" y1="45" x2="37" y2="56" stroke="#0284c7" stroke-width="2.6" stroke-linecap="round"/>
+      <line x1="51" y1="45" x2="46" y2="56" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>
+    `;
+  } else if (type === 'snow') {
+    bodySvg = `
+      ${cloudPath('cloudLight', '#475569', 2, 0, 0.94)}
+      <circle cx="20" cy="49" r="2.6" fill="#ffffff" stroke="#38bdf8" stroke-width="1.2"/>
+      <circle cx="32" cy="54" r="2.6" fill="#ffffff" stroke="#38bdf8" stroke-width="1.2"/>
+      <circle cx="44" cy="49" r="2.6" fill="#ffffff" stroke="#38bdf8" stroke-width="1.2"/>
+      <circle cx="26" cy="58" r="2.2" fill="#ffffff" stroke="#38bdf8" stroke-width="1.2"/>
+      <circle cx="39" cy="58" r="2.2" fill="#ffffff" stroke="#38bdf8" stroke-width="1.2"/>
+    `;
+  } else if (type === 'thunder') {
+    bodySvg = `
+      ${cloudPath('cloudDark', '#0f172a', 2, 0, 0.94)}
+      <polygon points="34,36 24,49 32,49 27,61 43,45 34,45" fill="url(#boltGrad_${uid})" stroke="#92400e" stroke-width="1.2" stroke-linejoin="round"/>
+      <line x1="18" y1="46" x2="14" y2="55" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="48" y1="46" x2="44" y2="55" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+    `;
+  }
+
+  return `<svg class="twc-icon" width="${size}" height="${size}" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${defs}${bodySvg}</svg>`;
+}
+
+function getWeatherInfo(code) {
+  if (code === 0) return { type: 'clear', label: 'Clear Sky' };
+  if (code <= 2) return { type: 'partly', label: 'Partly Cloudy' };
+  if (code === 3) return { type: 'cloudy', label: 'Mostly Cloudy' };
+  if (code <= 48) return { type: 'fog', label: 'Fog / Mist' };
+  if (code <= 67) return { type: 'rain', label: 'Rain' };
+  if (code <= 77) return { type: 'snow', label: 'Snow' };
+  if (code <= 82) return { type: 'rain', label: 'Showers' };
+  if (code <= 99) return { type: 'thunder', label: 'Thunderstorm' };
+  return { type: 'cloudy', label: 'Cloudy' };
+}
+
+// ==========================================
+// 3. Weather Forecast Fetch (Open-Meteo API)
+// ==========================================
+async function fetchWeather() {
+  const select = document.getElementById('city-select');
+  const cityName = select.options[select.selectedIndex].text;
+  const [lat, lon] = select.value.split(',');
+  localStorage.setItem('selected_city_2002', select.value);
+
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo`;
+
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+
+    const current = getWeatherInfo(data.current.weather_code);
+    const currentTemp = data.current.temperature_2m;
+    const maxT = data.daily.temperature_2m_max[0];
+    const minT = data.daily.temperature_2m_min[0];
+    const maxRain = data.daily.precipitation_probability_max[0];
+
+    document.getElementById('hero-icon').innerHTML = createRetroWeatherSvg(current.type, 56);
+    document.getElementById('hero-title').textContent = `${cityName}: ${current.label}`;
+    document.getElementById('hero-desc').innerHTML = `
+      Currently <strong>${currentTemp}°C</strong>. Experience superior forecast accuracy with hourly updates!
+    `;
+
+    document.getElementById('hero-stats').innerHTML = `
+      <div class="hero-stat-item">
+        <div class="stat-label">Today's High</div>
+        <div class="stat-price-red">${maxT}°C</div>
+      </div>
+      <div class="hero-stat-item">
+        <div class="stat-label">Today's Low</div>
+        <div class="stat-price-red">${minT}°C</div>
+      </div>
+      <div class="hero-stat-item">
+        <div class="stat-label">Rain Chance</div>
+        <div class="stat-price-red">${maxRain}%</div>
+      </div>
+    `;
+
+    // Hourly Table
+    const hourlyBody = document.querySelector('#hourly-table tbody');
+    hourlyBody.innerHTML = '';
+    const nowHour = new Date().getHours();
+
+    for (let i = nowHour; i < nowHour + 24; i++) {
+      if (!data.hourly.time[i]) break;
+      const timeStr = data.hourly.time[i].split('T')[1];
+      const temp = data.hourly.temperature_2m[i];
+      const prob = data.hourly.precipitation_probability[i];
+      const info = getWeatherInfo(data.hourly.weather_code[i]);
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${timeStr}</strong></td>
+        <td><span class="condition-cell">${createRetroWeatherSvg(info.type, 21)} <span>${info.label}</span></span></td>
+        <td>${temp}°C</td>
+        <td class="blue-bold">${prob}%</td>
+      `;
+      hourlyBody.appendChild(tr);
+    }
+
+    // 7-Day Table
+    const weeklyBody = document.querySelector('#weekly-table tbody');
+    weeklyBody.innerHTML = '';
+    const daysShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+    for (let i = 0; i < data.daily.time.length; i++) {
+      const dObj = new Date(data.daily.time[i]);
+      const dateStr = `${dObj.getMonth() + 1}/${dObj.getDate()} (${daysShort[dObj.getDay()]})`;
+      const info = getWeatherInfo(data.daily.weather_code[i]);
+      const dMax = data.daily.temperature_2m_max[i];
+      const dMin = data.daily.temperature_2m_min[i];
+      const dRain = data.daily.precipitation_probability_max[i];
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${dateStr}</strong></td>
+        <td><span class="condition-cell">${createRetroWeatherSvg(info.type, 22)} <span>${info.label}</span></span></td>
+        <td><span class="red-bold">${dMax}°C</span> / <span class="blue-bold">${dMin}°C</span></td>
+        <td class="blue-bold">${dRain}%</td>
+      `;
+      weeklyBody.appendChild(tr);
+    }
+  } catch (err) {
+    document.getElementById('hero-desc').textContent = 'Unable to load weather feed. Click Refresh Feed.';
+  }
+}
+
+const savedCity = localStorage.getItem('selected_city_2002');
+if (savedCity) {
+  document.getElementById('city-select').value = savedCity;
+}
+document.getElementById('city-select').addEventListener('change', fetchWeather);
+fetchWeather();
+
+// ==========================================
+// 4. To-Do & Places Manager (LocalStorage)
+// ==========================================
+const portalLists = JSON.parse(localStorage.getItem('walmart_portal_lists')) || {
+  urgent: [{ text: 'Deploy site to Netlify Drop', done: false }],
+  later: [{ text: 'Clean up desktop folders', done: false }],
+  place: [{ text: 'Retro Coffee Shop', done: false }]
+};
+
+function saveLists() {
+  localStorage.setItem('walmart_portal_lists', JSON.stringify(portalLists));
+}
+
+function renderLists() {
+  ['urgent', 'later'].forEach(type => {
+    const ul = document.getElementById(`${type}-list`);
+    ul.innerHTML = '';
+
+    portalLists[type].forEach((item, index) => {
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <label class="item-label">
+          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleTask('${type}', ${index})">
+          <span class="${item.done ? 'done-item' : ''}">${escapeHtml(item.text)}</span>
+        </label>
+        <button class="remove-link" onclick="deleteTask('${type}', ${index})">[x]</button>
+      `;
+      ul.appendChild(li);
+    });
+  });
+
+  // Render Places as Amazon-style Numbered Top Picks List
+  const placeOl = document.getElementById('place-list');
+  placeOl.innerHTML = '';
+  portalLists.place.forEach((item, index) => {
+    const li = document.createElement('li');
+    li.innerHTML = `
+      <div class="place-row">
+        <a href="#" onclick="toggleTask('place', ${index}); return false;" class="${item.done ? 'done-item' : ''}">${escapeHtml(item.text)}</a>
+        <button class="remove-link" onclick="deleteTask('place', ${index})">[x]</button>
+      </div>
+    `;
+    placeOl.appendChild(li);
+  });
+
+  document.getElementById('count-urgent').textContent = `${portalLists.urgent.filter(i => !i.done).length} Items!`;
+  document.getElementById('count-later').textContent = `${portalLists.later.filter(i => !i.done).length} Items!`;
+  document.getElementById('count-place').textContent = `${portalLists.place.filter(i => !i.done).length} Spots!`;
+}
+
+function addTask(type, customText = null) {
+  const input = document.getElementById(`${type}-input`);
+  const text = customText !== null ? customText.trim() : input.value.trim();
+  if (!text) return;
+
+  portalLists[type].push({ text: text, done: false });
+  if (customText === null) input.value = '';
+  saveLists();
+  renderLists();
+}
+
+function toggleTask(type, index) {
+  portalLists[type][index].done = !portalLists[type][index].done;
+  saveLists();
+  renderLists();
+}
+
+function deleteTask(type, index) {
+  portalLists[type].splice(index, 1);
+  saveLists();
+  renderLists();
+}
+
+function escapeHtml(str) {
+  return str.replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
+
+document.getElementById('quick-add-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const cat = document.getElementById('quick-category').value;
+  const qInput = document.getElementById('quick-input');
+  if (!qInput.value.trim()) return;
+  addTask(cat, qInput.value);
+  qInput.value = '';
+});
+
+['urgent', 'later', 'place'].forEach(type => {
+  document.getElementById(`${type}-input`).addEventListener('keypress', e => {
+    if (e.key === 'Enter') addTask(type);
+  });
+});
+
+renderLists();

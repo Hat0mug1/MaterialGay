@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MY★PORTAL.COM - Always Low Effort, Always Organized.</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="page-wrapper" id="top">
+    <!-- Top Compact Header with Custom Logo -->
+    <div class="top-utility">
+      <div class="logo-area">
+        <img src="logo.png" alt="MATERIALGAY" class="custom-logo-img">
+      </div>
+      <div class="utility-right">
+        <div class="utility-links">
+          <a href="#urgent-sec">Urgent</a> |
+          <a href="#later-sec">Later</a> |
+          <a href="#places-sec">Places</a> |
+          <a href="#weekly-sec">7-Day</a> |
+          <a href="#" onclick="fetchWeather(); return false;">Sync Weather</a>
+        </div>
+        <div class="top-date-stamp" id="top-date-stamp">Sunday, December 13, 2026</div>
+      </div>
+    </div>
+
+    <!-- Folder Tabs -->
+    <nav class="folder-tabs">
+      <a href="#weather-hero" class="tab active">Welcome</a>
+      <a href="#hourly-sec" class="tab">Hourly</a>
+      <a href="#weekly-sec" class="tab">7-Day Forecast</a>
+      <a href="#urgent-sec" class="tab">Do Right Now</a>
+      <a href="#later-sec" class="tab">Do Later</a>
+      <a href="#places-sec" class="tab">Places to Go</a>
+      <a href="https://maps.google.com" target="_blank" class="tab">Maps</a>
+    </nav>
+
+    <!-- Gray Search / Quick Add Bar -->
+    <div class="gray-search-bar">
+      <form id="quick-add-form" class="search-form">
+        <label for="quick-category"><strong>Search / Add</strong></label>
+        <select id="quick-category" class="classic-select">
+          <option value="urgent">Urgent List</option>
+          <option value="later">Later List</option>
+          <option value="place">Places to Go</option>
+        </select>
+        <span>for:</span>
+        <input type="text" id="quick-input" class="classic-input" placeholder="Enter task or destination...">
+        <button type="submit" class="classic-btn">GO!</button>
+      </form>
+    </div>
+
+    <!-- Mini Graphic Promo Strip (Like Walmart Shopping Card Strip) -->
+    <div class="promo-strip">
+      <div class="mini-card-graphic">
+        <svg width="58" height="22" viewBox="0 0 58 22">
+          <rect x="1" y="1" width="56" height="20" rx="2" fill="#ffcc00" stroke="#003399" stroke-width="1.5"/>
+          <rect x="1" y="1" width="56" height="6" fill="#004c91"/>
+          <text x="29" y="16" font-family="Arial" font-size="7" font-weight="bold" fill="#003399" text-anchor="middle">VIP PASS</text>
+        </svg>
+      </div>
+      <span class="promo-text">
+        <strong>Looking for a Fast &amp; Easy Day?</strong> Check <a href="#hourly-sec">Hourly Rain Chances</a> or add items to <a href="#urgent-sec">Do Right Now</a>!
+      </span>
+    </div>
+
+    <!-- Dense 3-Column Layout (Left Sidebar + Center Content + Right Sidebar) -->
+    <div class="dense-3col">
+      
+      <!-- COLUMN 1: Left Cream-Yellow Sidebar -->
+      <aside class="left-sidebar">
+        <div class="sidebar-header">Welcome</div>
+        
+        <div class="sidebar-section">
+          <div class="sidebar-cat-title">System Clock</div>
+          <div class="clock-box">
+            <div id="clock-date" class="clock-date">DEC 13, 2026</div>
+            <div id="clock-time" class="clock-time">00:00:00</div>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-cat-title">Weather Station</div>
+          <select id="city-select" class="classic-select full-w">
+            <option value="35.7219,139.9311">Ichikawa, Chiba</option>
+            <option value="35.6895,139.6917">Shinjuku, Tokyo</option>
+            <option value="34.6937,135.5023">Osaka, Osaka</option>
+            <option value="43.0618,141.3545">Sapporo, Hokkaido</option>
+            <option value="33.5902,130.4017">Fukuoka, Fukuoka</option>
+            <option value="26.2124,127.6809">Naha, Okinawa</option>
+          </select>
+          <div class="more-link"><a href="#" onclick="fetchWeather(); return false;">Refresh Feed...</a></div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-cat-title">Directory</div>
+          <ul class="sidebar-links">
+            <li><a href="#urgent-sec">Urgent Tasks</a> <span class="pink-stat" id="count-urgent">0 Items!</span></li>
+            <li><a href="#later-sec">Later Queue</a> <span class="pink-stat" id="count-later">0 Items!</span></li>
+            <li><a href="#places-sec">Places to Go</a> <span class="pink-stat" id="count-place">0 Spots!</span></li>
+            <li><a href="#hourly-sec">Hourly Rain</a> <span class="pink-stat">24 Hrs!</span></li>
+            <li><a href="#weekly-sec">7-Day Outlook</a> <span class="pink-stat">New!</span></li>
+          </ul>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-cat-title">Web Bookmarks</div>
+          <ul class="sidebar-links">
+            <li><a href="https://www.google.com" target="_blank">Google Search</a></li>
+            <li><a href="https://maps.google.com" target="_blank">Google Maps</a></li>
+            <li><a href="https://www.youtube.com" target="_blank">YouTube</a></li>
+            <li><a href="https://weather.yahoo.co.jp" target="_blank">Yahoo! Weather</a></li>
+          </ul>
+        </div>
+
+        <!-- Classic 88x31 Retro Web Badges -->
+        <div class="badge-stack">
+          <div class="retro-badge-88x31 badge-blue">
+            <span>WEATHER</span>
+            <strong>CHANNEL 2002</strong>
+          </div>
+          <div class="retro-badge-88x31 badge-gold">
+            <span>NETSCAPE</span>
+            <strong>COMPATIBLE</strong>
+          </div>
+        </div>
+      </aside>
+
+      <!-- COLUMN 2: Center Main Column (Hero + Weather Tables + Action Lists) -->
+      <main class="center-column">
+        
+        <!-- Welcome Graphic Header (Like "WELCOME TO Amazon.com Video" with icon) -->
+        <div class="welcome-strip">
+          <svg width="36" height="32" viewBox="0 0 36 32" class="welcome-icon">
+            <rect x="2" y="6" width="24" height="18" rx="2" fill="#004c91" stroke="#002244" stroke-width="1.5"/>
+            <polygon points="26,10 34,6 34,24 26,20" fill="#ffcc00" stroke="#002244" stroke-width="1.5"/>
+            <circle cx="10" cy="15" r="4" fill="#ffffff"/>
+          </svg>
+          <div>
+            <div class="welcome-sub">WELCOME TO</div>
+            <div class="welcome-main">My★Portal Live Weather &amp; Desk</div>
+          </div>
+        </div>
+
+        <!-- Hero Card (Like Walmart "Upgrade to DVD" Box) -->
+        <section id="weather-hero" class="hero-card">
+          <div class="hero-top">
+            <div class="hero-graphic" id="hero-icon"></div>
+            <div class="hero-copy">
+              <h1 id="hero-title">Today's Forecast</h1>
+              <p id="hero-desc">Loading real-time meteorological satellite data...</p>
+            </div>
+          </div>
+          <div class="hero-bottom-grid" id="hero-stats"></div>
+        </section>
+
+        <!-- Blue Bar: Hourly Forecast -->
+        <section id="hourly-sec" class="content-section">
+          <div class="blue-section-bar">Hourly Temperature &amp; Rain Probability (Next 24 Hours)</div>
+          <div class="table-scroll">
+            <table class="classic-table" id="hourly-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Condition</th>
+                  <th>Temp</th>
+                  <th>Rain %</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Blue Bar: 7-Day Forecast -->
+        <section id="weekly-sec" class="content-section">
+          <div class="blue-section-bar">7-Day Extended Weather Forecast</div>
+          <table class="classic-table" id="weekly-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Condition</th>
+                <th>High / Low</th>
+                <th>Rain %</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </section>
+
+        <!-- Blue Bar: Urgent & Later Lists Side-by-Side -->
+        <section class="content-section">
+          <div class="blue-section-bar">Action Items &amp; Task Manager</div>
+          <div class="two-list-split">
+            
+            <!-- Do Right Now -->
+            <div id="urgent-sec" class="list-card">
+              <div class="list-card-header">
+                <span class="list-title">Do Right Now</span>
+                <span class="new-badge">NEW Item!</span>
+              </div>
+              <div class="inline-add">
+                <input type="text" id="urgent-input" class="classic-input" placeholder="Urgent task...">
+                <button onclick="addTask('urgent')" class="classic-btn">Add</button>
+              </div>
+              <ul id="urgent-list" class="item-list"></ul>
+            </div>
+
+            <!-- Do Later -->
+            <div id="later-sec" class="list-card">
+              <div class="list-card-header">
+                <span class="list-title">Do Later</span>
+              </div>
+              <div class="inline-add">
+                <input type="text" id="later-input" class="classic-input" placeholder="Future task...">
+                <button onclick="addTask('later')" class="classic-btn">Add</button>
+              </div>
+              <ul id="later-list" class="item-list"></ul>
+            </div>
+
+          </div>
+        </section>
+
+      </main>
+
+      <!-- COLUMN 3: Right Sidebar (Like Amazon "Top Sellers" + Places to Go + Graphic Banners) -->
+      <aside class="right-sidebar">
+        
+        <!-- Places to Go Box (Styled like Amazon's "Video Top Sellers" numbered list with graphic) -->
+        <div id="places-sec" class="right-box">
+          <div class="right-box-header">Places to Go ★ Top Picks</div>
+          <div class="right-box-body">
+            <div class="mini-hero-thumb">
+              <svg width="44" height="44" viewBox="0 0 44 44">
+                <rect x="2" y="2" width="40" height="40" rx="4" fill="#e6f0ff" stroke="#004c91" stroke-width="1.5"/>
+                <circle cx="22" cy="17" r="7" fill="#cc0000"/>
+                <circle cx="22" cy="17" r="2.5" fill="#ffffff"/>
+                <polygon points="22,35 16,21 28,21" fill="#cc0000"/>
+              </svg>
+              <div class="thumb-caption">
+                <a href="#places-sec">Destination Wishlist</a>
+                <span class="red-price">FREE TRIP!</span>
+              </div>
+            </div>
+
+            <div class="inline-add" style="margin-top:6px;">
+              <input type="text" id="place-input" class="classic-input" placeholder="Add spot...">
+              <button onclick="addTask('place')" class="classic-btn">Add</button>
+            </div>
+            <ol id="place-list" class="numbered-place-list"></ol>
+          </div>
+        </div>
+
+        <!-- Graphic Promo Ad Box 1 (2002 Portal Ad Style) -->
+        <div class="retro-ad-box ad-navy">
+          <div class="ad-top-tag">SATELLITE RADAR</div>
+          <div class="ad-big-text">LIVE<br>FORECAST</div>
+          <div class="ad-sub-text">Updated Hourly via Open-Meteo</div>
+        </div>
+
+        <!-- Graphic Promo Ad Box 2 -->
+        <div class="retro-ad-box ad-cream">
+          <div class="ad-ribbon">LOCAL STORAGE</div>
+          <p><strong>100% Private!</strong><br>Your lists stay right inside this browser.</p>
+        </div>
+
+      </aside>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <a href="#top">Back to Top</a> | <a href="#urgent-sec">Urgent</a> | <a href="#places-sec">Places</a><br>
+      &copy; 2002-2026 My★Portal.com, Inc. Optimized for 1024x768 &amp; Mobile Browsers.
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
