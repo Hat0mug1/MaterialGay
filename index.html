@@ -53,7 +53,7 @@
       <a href="#urgent-sec" class="tab">Do Right Now</a>
       <a href="#later-sec" class="tab">Do Later</a>
       <a href="#places-sec" class="tab">Places to Go</a>
-      <a href="#books-sec" class="tab">Books to Read</a>
+      <a href="#books-sec" class="tab">Wishlist</a>
       <a href="#watch-sec" class="tab">Movies &amp; Dramas</a>
       <a href="https://maps.google.com" target="_blank" class="tab">Maps</a>
     </nav>
@@ -66,7 +66,7 @@
           <option value="urgent">Urgent List</option>
           <option value="later">Later List</option>
           <option value="place">Places to Go</option>
-          <option value="book">Books to Read</option>
+          <option value="book">Wishlist</option>
           <option value="watch">Movies &amp; Dramas</option>
         </select>
         <span>for:</span>
@@ -236,9 +236,27 @@
               <div class="list-card-header">
                 <span class="list-title">Do Later</span>
               </div>
-              <div class="inline-add">
+              <div class="inline-add later-add-row">
                 <input type="text" id="later-input" class="task-entry-control classic-input" placeholder="Future task...">
                 <button onclick="addTask('later')" class="classic-btn task-entry-control">Add</button>
+              </div>
+              <div class="date-wheel-panel" aria-label="Choose date and time for this task">
+                <div class="wheel-field">
+                  <label for="later-month">MONTH</label>
+                  <select id="later-month" class="task-entry-control classic-select wheel-select"></select>
+                </div>
+                <div class="wheel-field">
+                  <label for="later-day">DAY</label>
+                  <select id="later-day" class="task-entry-control classic-select wheel-select"></select>
+                </div>
+                <div class="wheel-field weekday-field">
+                  <label for="later-weekday">DAY OF WEEK</label>
+                  <select id="later-weekday" class="classic-select wheel-select" disabled></select>
+                </div>
+                <div class="wheel-field time-field">
+                  <label for="later-time">TIME</label>
+                  <select id="later-time" class="task-entry-control classic-select wheel-select"></select>
+                </div>
               </div>
               <ul id="later-list" class="item-list"></ul>
             </div>
@@ -248,15 +266,15 @@
 
         <!-- Personal Media Lists -->
         <section class="content-section media-lists-section">
-          <div class="blue-section-bar">My Entertainment &amp; Reading Wishlist</div>
+          <div class="blue-section-bar">My Entertainment &amp; Personal Wishlist</div>
           <div class="two-list-split">
             <div id="books-sec" class="list-card">
               <div class="list-card-header">
-                <span class="list-title">Books to Read</span>
-                <span class="new-badge">READING LIST</span>
+                <span class="list-title">Wishlist</span>
+                <span class="new-badge">WANT LIST</span>
               </div>
               <div class="inline-add">
-                <input type="text" id="book-input" class="task-entry-control classic-input" placeholder="Book title / author...">
+                <input type="text" id="book-input" class="task-entry-control classic-input" placeholder="Something you want...">
                 <button onclick="addTask('book')" class="classic-btn task-entry-control">Add</button>
               </div>
               <ul id="book-list" class="item-list"></ul>

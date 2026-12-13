@@ -300,7 +300,7 @@ async function migrateOldLocalTasks(user) {
   try {
     const oldLists = JSON.parse(oldData);
     const rows = [];
-    ['urgent', 'later', 'place', 'book', 'watch'].forEach(category => {
+    ['urgent', 'later', 'place'].forEach(category => {
       (Array.isArray(oldLists[category]) ? oldLists[category] : []).forEach(item => {
         if (item && typeof item.text === 'string' && item.text.trim()) {
           rows.push({
@@ -329,7 +329,7 @@ async function loadLists() {
   if (!currentUser) return;
   const { data, error } = await supabaseClient
     .from('portal_tasks')
-    .select('id, category, text, done, created_at')
+    .select('id, category, text, done, created_at, scheduled_at')
     .eq('user_id', currentUser.id)
     .order('created_at', { ascending: true });
 
@@ -422,12 +422,26 @@ function renderLists() {
     const ul = document.getElementById(`${type}-list`);
     if (!ul) return;
     ul.innerHTML = '';
-    portalLists[type].forEach(item => {
+
+    const items = [...(portalLists[type] || [])];
+    if (type === 'later') {
+      items.sort((a, b) => {
+        if (a.scheduled_at && b.scheduled_at) return new Date(a.scheduled_at) - new Date(b.scheduled_at);
+        if (a.scheduled_at) return -1;
+        if (b.scheduled_at) return 1;
+        return new Date(a.created_at) - new Date(b.created_at);
+      });
+    }
+
+    items.forEach(item => {
       const li = document.createElement('li');
+      const dateLabel = type === 'later' && item.scheduled_at
+        ? `<small class="scheduled-label">${formatScheduledDate(item.scheduled_at)}</small>`
+        : '';
       li.innerHTML = `
         <label class="item-label">
           <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleTask('${type}', '${item.id}')">
-          <span class="${item.done ? 'done-item' : ''}">${escapeHtml(item.text)}</span>
+          <span class="${item.done ? 'done-item' : ''}">${escapeHtml(item.text)}${dateLabel}</span>
         </label>
         <button class="remove-link" onclick="deleteTask('${type}', '${item.id}')">[x]</button>
       `;
@@ -453,6 +467,16 @@ function renderLists() {
   document.getElementById('count-place').textContent = `${portalLists.place.filter(i => !i.done).length} Spots!`;
 }
 
+function formatScheduledDate(value) {
+  const date = new Date(value);
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const month = date.toLocaleString('en-US', { month: 'short' });
+  const day = String(date.getDate()).padStart(2, '0');
+  const weekday = days[date.getDay()];
+  const time = date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+  return `${month} ${day} (${weekday}) · ${time}`;
+}
+
 async function addTask(type, customText = null) {
   if (!currentUser) {
     setAuthMessage('Please log in before adding a task.', true);
@@ -466,7 +490,8 @@ async function addTask(type, customText = null) {
     user_id: currentUser.id,
     category: type,
     text,
-    done: false
+    done: false,
+    scheduled_at: type === 'later' && customText === null ? getLaterScheduledAt() : null
   });
   if (error) {
     setAuthMessage(`Could not save task: ${error.message}`, true);
@@ -511,6 +536,77 @@ function escapeHtml(str) {
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[m]));
 }
+
+// ==========================================
+// 5. Do Later date/time wheel selectors
+// ==========================================
+function setupLaterWheels() {
+  const monthSelect = document.getElementById('later-month');
+  const daySelect = document.getElementById('later-day');
+  const weekdaySelect = document.getElementById('later-weekday');
+  const timeSelect = document.getElementById('later-time');
+  if (!monthSelect || !daySelect || !weekdaySelect || !timeSelect) return;
+
+  const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  monthSelect.innerHTML = monthNames.map((name, index) => `<option value="${index}">${name}</option>`).join('');
+  weekdaySelect.innerHTML = weekdays.map(name => `<option>${name}</option>`).join('');
+  timeSelect.innerHTML = Array.from({ length: 48 }, (_, i) => {
+    const hour = String(Math.floor(i / 2)).padStart(2, '0');
+    const minute = i % 2 ? '30' : '00';
+    return `<option value="${hour}:${minute}">${hour}:${minute}</option>`;
+  }).join('');
+
+  const now = new Date();
+  const defaultDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  monthSelect.value = String(defaultDate.getMonth());
+  timeSelect.value = '09:00';
+  updateDayOptions(defaultDate.getDate());
+
+  function updateDayOptions(preferredDay) {
+    const month = Number(monthSelect.value);
+    const year = new Date().getFullYear();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const previous = Number(daySelect.value) || preferredDay || 1;
+    daySelect.innerHTML = Array.from({ length: daysInMonth }, (_, i) => `<option value="${i + 1}">${String(i + 1).padStart(2, '0')}</option>`).join('');
+    daySelect.value = String(Math.min(previous, daysInMonth));
+    updateWeekday();
+  }
+
+  function updateWeekday() {
+    const now = new Date();
+    let year = now.getFullYear();
+    const [hour, minute] = (timeSelect.value || '09:00').split(':').map(Number);
+    let date = new Date(year, Number(monthSelect.value), Number(daySelect.value), hour, minute);
+    if (date < now) {
+      year += 1;
+      date = new Date(year, Number(monthSelect.value), Number(daySelect.value), hour, minute);
+    }
+    weekdaySelect.value = weekdays[date.getDay()];
+  }
+
+  monthSelect.addEventListener('change', () => updateDayOptions());
+  daySelect.addEventListener('change', updateWeekday);
+  timeSelect.addEventListener('change', updateWeekday);
+  updateWeekday();
+}
+
+function getLaterScheduledAt() {
+  const month = Number(document.getElementById('later-month').value);
+  const day = Number(document.getElementById('later-day').value);
+  const [hour, minute] = document.getElementById('later-time').value.split(':').map(Number);
+  const now = new Date();
+  let year = now.getFullYear();
+  let scheduled = new Date(year, month, day, hour, minute, 0, 0);
+  // Month/day selections that have already passed are scheduled for next year.
+  if (scheduled < now) {
+    year += 1;
+    scheduled = new Date(year, month, day, hour, minute, 0, 0);
+  }
+  return scheduled.toISOString();
+}
+
+setupLaterWheels();
 
 document.getElementById('quick-add-form').addEventListener('submit', e => {
   e.preventDefault();

@@ -725,21 +725,57 @@ a:hover {
   .auth-form .classic-input { flex-basis: 100%; }
 }
 
-/* Reading & viewing wishlists: keep the same classic portal list treatment */
-.media-lists-section {
-  margin-top: 10px;
+/* Do Later date/time wheel controls */
+.date-wheel-panel {
+  display: grid;
+  grid-template-columns: 1.15fr .65fr 1.1fr .8fr;
+  gap: 4px;
+  margin: 5px 0 7px;
+  padding: 6px;
+  border: 1px inset #b7c8d8;
+  background: linear-gradient(to bottom, #f8fbff, #dce8f5);
 }
-.media-lists-section .list-card {
+.wheel-field {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: center;
 }
-.media-lists-section .list-title {
-  font-size: 13px;
+.wheel-field label {
+  color: #003366;
+  font: bold 9px Arial, Helvetica, sans-serif;
+  white-space: nowrap;
 }
-.media-lists-section .item-list {
-  min-height: 24px;
+.wheel-select {
+  width: 100%;
+  min-width: 0;
+  height: 30px;
+  padding: 3px 2px;
+  text-align: center;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 11px;
+  font-weight: bold;
+  color: #003366;
+  background: linear-gradient(to bottom, #ffffff, #e8f0fa);
+  border: 1px solid #7f9db9;
+  border-radius: 3px;
+  box-shadow: inset 0 1px 2px rgba(0, 35, 80, .12);
 }
+.wheel-select:disabled {
+  opacity: 1;
+  color: #555;
+  background: #e5e5e5;
+}
+.scheduled-label {
+  display: block;
+  margin: 2px 0 1px 20px;
+  color: #004c91;
+  font: bold 10px Arial, Helvetica, sans-serif;
+  letter-spacing: 0;
+}
+#later-list li { align-items: flex-start; }
 @media (max-width: 560px) {
-  .media-lists-section .two-list-split {
-    grid-template-columns: 1fr;
-  }
+  .date-wheel-panel { grid-template-columns: 1fr 1fr; }
+  .wheel-select { height: 36px; font-size: 12px; }
 }
