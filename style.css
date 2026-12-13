@@ -724,3 +724,22 @@ a:hover {
   .auth-heading span { display: block; margin-top: 3px; }
   .auth-form .classic-input { flex-basis: 100%; }
 }
+
+/* Reading & viewing wishlists: keep the same classic portal list treatment */
+.media-lists-section {
+  margin-top: 10px;
+}
+.media-lists-section .list-card {
+  min-width: 0;
+}
+.media-lists-section .list-title {
+  font-size: 13px;
+}
+.media-lists-section .item-list {
+  min-height: 24px;
+}
+@media (max-width: 560px) {
+  .media-lists-section .two-list-split {
+    grid-template-columns: 1fr;
+  }
+}

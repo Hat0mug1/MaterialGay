@@ -250,7 +250,7 @@ const supabaseClient = window.supabase.createClient(
 
 let currentUser = null;
 let lastLoadedUserId = null;
-let portalLists = { urgent: [], later: [], place: [] };
+let portalLists = { urgent: [], later: [], place: [], book: [], watch: [] };
 
 const authForm = document.getElementById('auth-form');
 const authEmail = document.getElementById('auth-email');
@@ -281,7 +281,7 @@ function setAuthUI(user) {
     el.disabled = !loggedIn;
   });
   if (!loggedIn) {
-    portalLists = { urgent: [], later: [], place: [] };
+    portalLists = { urgent: [], later: [], place: [], book: [], watch: [] };
     renderLists();
     setAuthMessage('Log in or create an account to view and sync your personal lists.');
   }
@@ -300,7 +300,7 @@ async function migrateOldLocalTasks(user) {
   try {
     const oldLists = JSON.parse(oldData);
     const rows = [];
-    ['urgent', 'later', 'place'].forEach(category => {
+    ['urgent', 'later', 'place', 'book', 'watch'].forEach(category => {
       (Array.isArray(oldLists[category]) ? oldLists[category] : []).forEach(item => {
         if (item && typeof item.text === 'string' && item.text.trim()) {
           rows.push({
@@ -339,7 +339,7 @@ async function loadLists() {
     return;
   }
 
-  portalLists = { urgent: [], later: [], place: [] };
+  portalLists = { urgent: [], later: [], place: [], book: [], watch: [] };
   (data || []).forEach(item => {
     if (portalLists[item.category]) portalLists[item.category].push(item);
   });
@@ -418,10 +418,10 @@ async function saveLists() {
 }
 
 function renderLists() {
-  ['urgent', 'later'].forEach(type => {
+  ['urgent', 'later', 'book', 'watch'].forEach(type => {
     const ul = document.getElementById(`${type}-list`);
+    if (!ul) return;
     ul.innerHTML = '';
-
     portalLists[type].forEach(item => {
       const li = document.createElement('li');
       li.innerHTML = `
@@ -521,7 +521,7 @@ document.getElementById('quick-add-form').addEventListener('submit', e => {
   qInput.value = '';
 });
 
-['urgent', 'later', 'place'].forEach(type => {
+['urgent', 'later', 'place', 'book', 'watch'].forEach(type => {
   document.getElementById(`${type}-input`).addEventListener('keypress', e => {
     if (e.key === 'Enter') addTask(type);
   });

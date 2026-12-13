@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MATERIAL★GAY.COM - Always Low Effort, Always Organized.</title>
+  <title>MATERIALGAY - Your Personal Portal</title>
   <link rel="stylesheet" href="style.css">
   <link rel="apple-touch-icon" href="icon.png">
 </head>
@@ -30,7 +30,7 @@
     <!-- Account / Sync Panel -->
     <section class="auth-panel" aria-label="Account login">
       <div class="auth-heading">
-        <strong>MATERIAL★GAY MEMBER LOGIN</strong>
+        <strong>MATERIALGAY MEMBER LOGIN</strong>
         <span id="auth-status" role="status">Please log in to sync your lists.</span>
       </div>
       <form id="auth-form" class="auth-form">
@@ -53,6 +53,8 @@
       <a href="#urgent-sec" class="tab">Do Right Now</a>
       <a href="#later-sec" class="tab">Do Later</a>
       <a href="#places-sec" class="tab">Places to Go</a>
+      <a href="#books-sec" class="tab">Books to Read</a>
+      <a href="#watch-sec" class="tab">Movies &amp; Dramas</a>
       <a href="https://maps.google.com" target="_blank" class="tab">Maps</a>
     </nav>
 
@@ -64,6 +66,8 @@
           <option value="urgent">Urgent List</option>
           <option value="later">Later List</option>
           <option value="place">Places to Go</option>
+          <option value="book">Books to Read</option>
+          <option value="watch">Movies &amp; Dramas</option>
         </select>
         <span>for:</span>
         <input type="text" id="quick-input" class="task-entry-control classic-input" placeholder="Enter task or destination...">
@@ -159,7 +163,7 @@
           </svg>
           <div>
             <div class="welcome-sub">WELCOME TO</div>
-            <div class="welcome-main">Material★Gay Live Weather &amp; Desk</div>
+            <div class="welcome-main">MATERIALGAY Live Weather &amp; Desk</div>
           </div>
         </div>
 
@@ -242,6 +246,35 @@
           </div>
         </section>
 
+        <!-- Personal Media Lists -->
+        <section class="content-section media-lists-section">
+          <div class="blue-section-bar">My Entertainment &amp; Reading Wishlist</div>
+          <div class="two-list-split">
+            <div id="books-sec" class="list-card">
+              <div class="list-card-header">
+                <span class="list-title">Books to Read</span>
+                <span class="new-badge">READING LIST</span>
+              </div>
+              <div class="inline-add">
+                <input type="text" id="book-input" class="task-entry-control classic-input" placeholder="Book title / author...">
+                <button onclick="addTask('book')" class="classic-btn task-entry-control">Add</button>
+              </div>
+              <ul id="book-list" class="item-list"></ul>
+            </div>
+            <div id="watch-sec" class="list-card">
+              <div class="list-card-header">
+                <span class="list-title">Movies &amp; Dramas to Watch</span>
+                <span class="new-badge">WATCHLIST</span>
+              </div>
+              <div class="inline-add">
+                <input type="text" id="watch-input" class="task-entry-control classic-input" placeholder="Movie / drama title...">
+                <button onclick="addTask('watch')" class="classic-btn task-entry-control">Add</button>
+              </div>
+              <ul id="watch-list" class="item-list"></ul>
+            </div>
+          </div>
+        </section>
+
       </main>
 
       <!-- COLUMN 3: Right Sidebar (Like Amazon "Top Sellers" + Places to Go + Graphic Banners) -->
@@ -292,7 +325,7 @@
     <!-- Footer -->
     <footer class="site-footer">
       <a href="#top">Back to Top</a> | <a href="#urgent-sec">Urgent</a> | <a href="#places-sec">Places</a><br>
-      &copy; 2002-2026 Material★Gay.com, Inc. Optimized for 1024x768 &amp; Mobile Browsers.
+      &copy; 2002-2026 MATERIALGAY, Inc. Optimized for 1024x768 &amp; Mobile Browsers.
     </footer>
   </div>
 
