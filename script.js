@@ -632,3 +632,106 @@ supabaseClient.auth.getSession().then(({ data, error }) => {
   }
   onSignedIn(data.session?.user || null);
 });
+
+// ==========================================
+// 6. iMac G3 OLED Pet (Blink & Moods)
+// ==========================================
+(function initG3Pet() {
+  const screenEl = document.getElementById('pet-screen');
+  const leftEyeEl = document.getElementById('pet-eye-left');
+  const rightEyeEl = document.getElementById('pet-eye-right');
+  const moodBtn = document.getElementById('pet-mood-btn');
+  const moodLabel = document.getElementById('pet-mood-label');
+  const hintLabel = document.getElementById('pet-action-hint');
+
+  if (!screenEl || !leftEyeEl || !rightEyeEl) return;
+
+  const moods = [
+    { cls: 'mood-cool', label: 'MOOD: COOL / CHILL' },
+    { cls: 'mood-happy', label: 'MOOD: HAPPY :)' },
+    { cls: 'mood-curious', label: 'MOOD: CURIOUS?' }
+  ];
+  let moodIndex = 0;
+  let isBlinking = false;
+
+  function applyMood(idx) {
+    moodIndex = (idx + moods.length) % moods.length;
+    screenEl.classList.remove('mood-cool', 'mood-happy', 'mood-curious');
+    screenEl.classList.add(moods[moodIndex].cls);
+    if (moodLabel) moodLabel.textContent = moods[moodIndex].label;
+  }
+
+  function blinkOnce(callback) {
+    if (isBlinking) return;
+    isBlinking = true;
+    leftEyeEl.src = 'face/closeeye.png';
+    rightEyeEl.src = 'face/closeeye.png';
+
+    setTimeout(() => {
+      leftEyeEl.src = 'face/eye.png';
+      rightEyeEl.src = 'face/eye.png';
+      isBlinking = false;
+      if (typeof callback === 'function') callback();
+    }, 140);
+  }
+
+  // 定期的にランダム間隔で瞬き
+  function scheduleRandomBlink() {
+    const delay = 2200 + Math.random() * 3200;
+    setTimeout(() => {
+      blinkOnce();
+      scheduleRandomBlink();
+    }, delay);
+  }
+
+  // 画面クリックで瞬き＋少し反応
+  screenEl.addEventListener('click', () => {
+    screenEl.classList.add('pet-squish');
+    setTimeout(() => screenEl.classList.remove('pet-squish'), 180);
+    blinkOnce(() => {
+      if (hintLabel) {
+        hintLabel.textContent = 'Blinked!';
+        setTimeout(() => { hintLabel.textContent = '(Click screen!)'; }, 900);
+      }
+    });
+  });
+
+  // MOODボタンで表情切替
+  if (moodBtn) {
+    moodBtn.addEventListener('click', () => {
+      blinkOnce(() => applyMood(moodIndex + 1));
+    });
+  }
+
+  applyMood(0);
+  scheduleRandomBlink();
+})();
+
+const petBoxEl = document.getElementById('pet-sec');
+  const petHeaderEl = document.getElementById('pet-box-header');
+  const shellButtons = document.querySelectorAll('[data-pet-shell]');
+  const shellClasses = ['color-yellow', 'color-pink', 'color-graphite'];
+
+  function applyShellColor(shellClass, titleLabel) {
+    if (!petBoxEl || !shellClasses.includes(shellClass)) return;
+    petBoxEl.classList.remove(...shellClasses);
+    petBoxEl.classList.add(shellClass);
+    if (petHeaderEl && titleLabel) {
+      petHeaderEl.textContent = `G3 PET MONITOR ★ ${titleLabel}`;
+    }
+    localStorage.setItem('g3_pet_shell_3colors', JSON.stringify({ shellClass, titleLabel }));
+  }
+
+  shellButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      applyShellColor(btn.dataset.petShell, btn.dataset.petTitle);
+    });
+  });
+
+  const savedShell = localStorage.getItem('g3_pet_shell_3colors');
+  if (savedShell) {
+    try {
+      const parsed = JSON.parse(savedShell);
+      applyShellColor(parsed.shellClass, parsed.titleLabel);
+    } catch (_) {}
+  }
