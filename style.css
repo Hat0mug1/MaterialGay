@@ -1281,6 +1281,23 @@ a:hover {
     overflow: hidden;
   }
 
+  /* 横画面モード中は余計な筐体パーツ・あご・ボタン・台座・ステータスバーを非表示 */
+  body.pet-fullscreen-active .imac-pet-box > :not(.imac-shell),
+  body.pet-fullscreen-active .imac-shell > :not(.imac-crt-bezel),
+  body.pet-fullscreen-active .imac-crt-bezel > :not(.imac-screen) {
+    display: none !important;
+  }
+
+  body.pet-fullscreen-active .imac-shell,
+  body.pet-fullscreen-active .imac-crt-bezel {
+    position: static !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
   body.pet-fullscreen-active .imac-screen {
     position: fixed;
     inset: 0;
@@ -1325,21 +1342,29 @@ a:hover {
     font-size: 32px;
   }
 
-  /* 全画面解除ボタン（右上に控えめに表示） */
+  /* 全画面解除ボタン：普段はかなり薄く目立たなくし、触れたときだけ少しわかる程度に */
   body.pet-fullscreen-active .pet-fs-exit-btn {
     display: inline-block;
     position: fixed;
-    top: 12px;
-    right: 14px;
+    top: 8px;
+    right: 10px;
     z-index: 100000;
-    background: rgba(255, 255, 255, 0.14);
-    color: rgba(255, 255, 255, 0.78);
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    border-radius: 4px;
-    padding: 4px 9px;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 3px;
+    padding: 2px 6px;
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 11px;
-    font-weight: bold;
+    font-size: 9px;
+    font-weight: normal;
     cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+
+  body.pet-fullscreen-active .pet-fs-exit-btn:hover,
+  body.pet-fullscreen-active .pet-fs-exit-btn:active {
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.55);
+    border-color: rgba(255, 255, 255, 0.25);
   }
 }
