@@ -1024,7 +1024,7 @@ a:hover {
   z-index: 2;
 }
 
-/* 調整済みの目と口の位置 */
+/* 調整済みの目と口の位置（すべての画像パーツ共通ベース） */
 .pet-eye-left {
   width: 23%;
   height: auto;
@@ -1049,31 +1049,90 @@ a:hover {
   transform: translateX(-50%);
 }
 
-/* 表情バリエーション */
-.imac-screen.mood-happy .pet-eye-left {
-  top: 17%;
-  transform: scaleX(-1) rotate(6deg);
-}
-.imac-screen.mood-happy .pet-eye-right {
-  top: 17%;
-  transform: scaleX(1) rotate(-6deg);
-}
-.imac-screen.mood-happy .pet-mouth {
-  bottom: 14%;
-  transform: translateX(-50%) scaleY(-1);
-}
-
-.imac-screen.mood-curious .pet-eye-left {
-  top: 17%;
-  left: 18%;
-}
-.imac-screen.mood-curious .pet-eye-right {
-  top: 25%;
-  right: 16%;
-}
-
+/* クリック時のぷにっと反応 */
 .imac-screen.pet-squish {
   transform: scale(0.97, 1.03);
+}
+
+/* PLEADING / SAD 用のウルウル感（目元に小さなうるうるハイライトを追加） */
+.imac-screen.is-teary .pet-eye-left::after,
+.imac-screen.is-teary .pet-eye-right::after {
+  content: "";
+}
+
+.imac-screen.is-teary .pet-part::after {
+  pointer-events: none;
+}
+
+/* img要素には疑似要素がつかないため、画面側のオーバーレイでうるうる光点を表示 */
+.pet-teardrops {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  z-index: 3;
+}
+
+.imac-screen.is-teary .pet-teardrops {
+  opacity: 1;
+}
+
+.pet-teardrop {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 4px #9be7ff;
+  animation: petTearShimmer 1.6s ease-in-out infinite;
+}
+
+
+/* クリック時に浮かぶハート（ぷわーん） */
+.pet-floating-heart {
+  position: absolute;
+  bottom: 20%;
+  font-size: 17px;
+  line-height: 1;
+  color: #ff7ac6;
+  text-shadow: 0 0 5px rgba(255, 122, 198, 0.85);
+  pointer-events: none;
+  z-index: 4;
+  --heart-scale: 1;
+  --heart-tilt: 0deg;
+  animation: petHeartFloat 1.1s ease-out forwards;
+}
+
+@keyframes petHeartFloat {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(calc(0.6 * var(--heart-scale))) rotate(calc(-8deg + var(--heart-tilt)));
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-50%, -10px) scale(calc(1.15 * var(--heart-scale))) rotate(calc(6deg + var(--heart-tilt)));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -56px) scale(calc(0.9 * var(--heart-scale))) rotate(calc(-6deg + var(--heart-tilt)));
+  }
+}
+/* 左目・右目付近のうるうる光点 */
+.pet-teardrop.td-l1 { top: 45%; left: 21%; animation-delay: 0s; }
+.pet-teardrop.td-l2 { top: 50%; left: 26%; width: 3.5px; height: 3.5px; animation-delay: 0.4s; }
+.pet-teardrop.td-r1 { top: 45%; right: 21%; animation-delay: 0.2s; }
+.pet-teardrop.td-r2 { top: 50%; right: 26%; width: 3.5px; height: 3.5px; animation-delay: 0.6s; }
+
+@keyframes petTearShimmer {
+  0%, 100% {
+    transform: scale(0.85);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
 }
 
 /* iMac G3 下部のあご部分・LED・グラファイトスケルトン台座 */
@@ -1199,4 +1258,88 @@ a:hover {
 }
 .imac-pet-box.color-yellow .pet-status-bar {
   color: #694d00;
+}
+
+/* ==========================================
+   スマホ限定：横画面いっぱいOLEDペットモード
+   ========================================== */
+.pet-mobile-only {
+  display: none;
+}
+
+.pet-fs-exit-btn {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .pet-mobile-only {
+    display: inline-block;
+  }
+
+  /* 全画面モードON（WIDEボタン押下時 or スマホ横向き自動起動時） */
+  body.pet-fullscreen-active {
+    overflow: hidden;
+  }
+
+  body.pet-fullscreen-active .imac-screen {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    aspect-ratio: auto;
+    border-radius: 0;
+    z-index: 99999;
+    box-shadow: inset 0 0 32px rgba(0, 0, 0, 1);
+  }
+
+  /* 横画面いっぱいに映えるよう、目・口・うるうる・ハートをスケーリング */
+  body.pet-fullscreen-active .pet-eye-left {
+    width: 21%;
+    top: 20%;
+    left: 18%;
+  }
+
+  body.pet-fullscreen-active .pet-eye-right {
+    width: 21%;
+    top: 20%;
+    right: 18%;
+  }
+
+  body.pet-fullscreen-active .pet-mouth {
+    width: 18%;
+    bottom: 15%;
+  }
+
+  body.pet-fullscreen-active .pet-teardrop {
+    width: 10px;
+    height: 10px;
+  }
+
+  body.pet-fullscreen-active .pet-teardrop.td-l2,
+  body.pet-fullscreen-active .pet-teardrop.td-r2 {
+    width: 7px;
+    height: 7px;
+  }
+
+  body.pet-fullscreen-active .pet-floating-heart {
+    font-size: 32px;
+  }
+
+  /* 全画面解除ボタン（右上に控えめに表示） */
+  body.pet-fullscreen-active .pet-fs-exit-btn {
+    display: inline-block;
+    position: fixed;
+    top: 12px;
+    right: 14px;
+    z-index: 100000;
+    background: rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 4px;
+    padding: 4px 9px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+  }
 }

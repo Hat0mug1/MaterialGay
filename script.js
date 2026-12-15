@@ -634,84 +634,99 @@ supabaseClient.auth.getSession().then(({ data, error }) => {
 });
 
 // ==========================================
-// 6. iMac G3 OLED Pet (Blink & Moods)
+// 6. iMac G3 OLED Pet (Multi-Expression, Teary, Auto Mood & 3-Color Shell)
 // ==========================================
 (function initG3Pet() {
   const screenEl = document.getElementById('pet-screen');
   const leftEyeEl = document.getElementById('pet-eye-left');
   const rightEyeEl = document.getElementById('pet-eye-right');
+  const mouthEl = document.getElementById('pet-mouth');
   const moodBtn = document.getElementById('pet-mood-btn');
   const moodLabel = document.getElementById('pet-mood-label');
   const hintLabel = document.getElementById('pet-action-hint');
 
-  if (!screenEl || !leftEyeEl || !rightEyeEl) return;
 
-  const moods = [
-    { cls: 'mood-cool', label: 'MOOD: COOL / CHILL' },
-    { cls: 'mood-happy', label: 'MOOD: HAPPY :)' },
-    { cls: 'mood-curious', label: 'MOOD: CURIOUS?' }
-  ];
-  let moodIndex = 0;
-  let isBlinking = false;
+  // スマホ限定：横画面フルスクリーンペットモード
+  const wideBtn = document.getElementById('pet-wide-btn');
+  const exitFsBtn = document.getElementById('pet-fullscreen-exit');
+  let manualExitOnLandscape = false;
 
-  function applyMood(idx) {
-    moodIndex = (idx + moods.length) % moods.length;
-    screenEl.classList.remove('mood-cool', 'mood-happy', 'mood-curious');
-    screenEl.classList.add(moods[moodIndex].cls);
-    if (moodLabel) moodLabel.textContent = moods[moodIndex].label;
+  function setPetFullscreen(active) {
+    if (window.innerWidth > 900) {
+      document.body.classList.remove('pet-fullscreen-active');
+      return;
+    }
+    document.body.classList.toggle('pet-fullscreen-active', active);
   }
 
-  function blinkOnce(callback) {
-    if (isBlinking) return;
-    isBlinking = true;
-    leftEyeEl.src = 'face/closeeye.png';
-    rightEyeEl.src = 'face/closeeye.png';
-
-    setTimeout(() => {
-      leftEyeEl.src = 'face/eye.png';
-      rightEyeEl.src = 'face/eye.png';
-      isBlinking = false;
-      if (typeof callback === 'function') callback();
-    }, 140);
-  }
-
-  // 定期的にランダム間隔で瞬き
-  function scheduleRandomBlink() {
-    const delay = 2200 + Math.random() * 3200;
-    setTimeout(() => {
-      blinkOnce();
-      scheduleRandomBlink();
-    }, delay);
-  }
-
-  // 画面クリックで瞬き＋少し反応
-  screenEl.addEventListener('click', () => {
-    screenEl.classList.add('pet-squish');
-    setTimeout(() => screenEl.classList.remove('pet-squish'), 180);
-    blinkOnce(() => {
-      if (hintLabel) {
-        hintLabel.textContent = 'Blinked!';
-        setTimeout(() => { hintLabel.textContent = '(Click screen!)'; }, 900);
-      }
-    });
-  });
-
-  // MOODボタンで表情切替
-  if (moodBtn) {
-    moodBtn.addEventListener('click', () => {
-      blinkOnce(() => applyMood(moodIndex + 1));
+  if (wideBtn) {
+    wideBtn.addEventListener('click', () => {
+      manualExitOnLandscape = false;
+      setPetFullscreen(true);
     });
   }
 
-  applyMood(0);
-  scheduleRandomBlink();
-})();
+  if (exitFsBtn) {
+    exitFsBtn.addEventListener('click', (e) => {
+      e.stopPropagation(); // 画面クリック（なでなで反応）を発火させない
+      manualExitOnLandscape = true;
+      setPetFullscreen(false);
+    });
+  }
 
-const petBoxEl = document.getElementById('pet-sec');
+  // スマホを横向きにしたら自動で全画面化、縦向きに戻したら解除
+  function syncLandscapePetMode() {
+    if (window.innerWidth > 900) {
+      document.body.classList.remove('pet-fullscreen-active');
+      return;
+    }
+    const isLandscape = window.innerWidth > window.innerHeight;
+    if (isLandscape) {
+      if (!manualExitOnLandscape) setPetFullscreen(true);
+    } else {
+      manualExitOnLandscape = false;
+      setPetFullscreen(false);
+    }
+  }
+
+  window.addEventListener('resize', syncLandscapePetMode);
+  window.addEventListener('orientationchange', syncLandscapePetMode);
+  syncLandscapePetMode();
+
+  // 3色フレーム切替用
+  const petBoxEl = document.getElementById('pet-sec');
   const petHeaderEl = document.getElementById('pet-box-header');
   const shellButtons = document.querySelectorAll('[data-pet-shell]');
   const shellClasses = ['color-yellow', 'color-pink', 'color-graphite'];
 
+  if (!screenEl || !leftEyeEl || !rightEyeEl || !mouthEl) return;
+
+  // 基本5表情 + パーツ組み合わせ3表情 = 全8パターン
+  // SMILE / SAD / PLEADING は表情が崩れないよう canBlink: false
+  const moods = [
+    { name: 'COOL / CHILL', eye: 'face/eye.png', mouth: 'face/mouth.png', canBlink: true, teary: false },
+    { name: 'SMILE :)', eye: 'face/smileeye.png', mouth: 'face/smilemouth.png', canBlink: false, teary: false },
+    { name: 'MUHIHI >:3', eye: 'face/muhihieye.png', mouth: 'face/muhihimouth.png', canBlink: true, teary: false },
+    { name: 'ANGRY >:(', eye: 'face/angryeye.png', mouth: 'face/angrymouth.png', canBlink: true, teary: false },
+    { name: 'SAD :(', eye: 'face/sadeye.png', mouth: 'face/sadmouth.png', canBlink: false, teary: true },
+    { name: 'SMUG / SLY', eye: 'face/muhihieye.png', mouth: 'face/smilemouth.png', canBlink: true, teary: false },
+    { name: 'TSUNDERE', eye: 'face/angryeye.png', mouth: 'face/smilemouth.png', canBlink: true, teary: false },
+    { name: 'PLEADING', eye: 'face/sadeye.png', mouth: 'face/mouth.png', canBlink: false, teary: true }
+  ];
+
+  // 画像プリロード
+  [
+    'face/eye.png', 'face/closeeye.png', 'face/mouth.png',
+    'face/angryeye.png', 'face/angrymouth.png',
+    'face/muhihieye.png', 'face/muhihimouth.png',
+    'face/sadeye.png', 'face/sadmouth.png',
+    'face/smileeye.png', 'face/smilemouth.png'
+  ].forEach(src => {
+    const img = new Image();
+    img.src = src;
+  });
+
+  // フレーム色切替処理
   function applyShellColor(shellClass, titleLabel) {
     if (!petBoxEl || !shellClasses.includes(shellClass)) return;
     petBoxEl.classList.remove(...shellClasses);
@@ -735,3 +750,150 @@ const petBoxEl = document.getElementById('pet-sec');
       applyShellColor(parsed.shellClass, parsed.titleLabel);
     } catch (_) {}
   }
+
+  // 表情・瞬き処理
+  let moodIndex = 0;
+  let isBlinking = false;
+
+  function applyMood(idx) {
+    moodIndex = (idx + moods.length) % moods.length;
+    const current = moods[moodIndex];
+    leftEyeEl.src = current.eye;
+    rightEyeEl.src = current.eye;
+    mouthEl.src = current.mouth;
+    screenEl.classList.toggle('is-teary', Boolean(current.teary));
+    if (moodLabel) moodLabel.textContent = `MOOD: ${current.name}`;
+  }
+
+  function blinkOnce(callback) {
+    const current = moods[moodIndex];
+    if (isBlinking) return;
+
+    if (!current.canBlink) {
+      if (typeof callback === 'function') callback();
+      return;
+    }
+
+    isBlinking = true;
+    leftEyeEl.src = 'face/closeeye.png';
+    rightEyeEl.src = 'face/closeeye.png';
+
+    setTimeout(() => {
+      const latest = moods[moodIndex];
+      leftEyeEl.src = latest.eye;
+      rightEyeEl.src = latest.eye;
+      isBlinking = false;
+      if (typeof callback === 'function') callback();
+    }, 130);
+  }
+
+  function scheduleRandomBlink() {
+    const delay = 2200 + Math.random() * 3200;
+    setTimeout(() => {
+      blinkOnce();
+      scheduleRandomBlink();
+    }, delay);
+  }
+
+  function scheduleRandomMood() {
+    const delay = 8000 + Math.random() * 8000;
+    setTimeout(() => {
+      let nextIdx = Math.floor(Math.random() * moods.length);
+      if (nextIdx === moodIndex) nextIdx = (moodIndex + 1) % moods.length;
+      blinkOnce(() => applyMood(nextIdx));
+      scheduleRandomMood();
+    }, delay);
+  }
+
+  // Web Audio API でレトロな「ピョイッ♪」音を鳴らす（音声ファイル不要）
+  let audioCtx = null;
+  function playPyoiSound() {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      // ピッチを素早くグイッと上げて「ピョイッ」感を出す
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.085);
+      osc.frequency.exponentialRampToValueAtTime(660, now + 0.14);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.14, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.16);
+    } catch (_) {}
+  }
+
+  // 画面内にハートをランダムな位置・個数・タイミングでぷわーんっと浮かせる
+  function spawnFloatingHearts() {
+    const heartChars = ['♥', '♡', '♥', '♡'];
+    const count = 3 + Math.floor(Math.random() * 3); // 3〜5個ランダム
+
+    for (let i = 0; i < count; i++) {
+      const delay = i * 70 + Math.random() * 140; // 少しバラバラな間隔で出現
+      const leftPercent = 18 + Math.random() * 64; // 画面横幅の18%〜82%の間でランダム
+      const char = heartChars[Math.floor(Math.random() * heartChars.length)];
+
+      setTimeout(() => {
+        const heart = document.createElement('span');
+        heart.className = 'pet-floating-heart';
+        heart.textContent = char;
+        heart.style.left = `${leftPercent.toFixed(1)}%`;
+
+        // 粒ごとにほんの少しサイズや傾きもランダムに
+        const scale = (0.8 + Math.random() * 0.45).toFixed(2);
+        const tilt = ((Math.random() - 0.5) * 24).toFixed(1);
+        heart.style.setProperty('--heart-scale', scale);
+        heart.style.setProperty('--heart-tilt', `${tilt}deg`);
+
+        screenEl.appendChild(heart);
+
+        setTimeout(() => {
+          heart.remove();
+        }, 1150);
+      }, delay);
+    }
+  }
+  // 画面クリックでなでなで反応（ハート＋ピョイッ音＋表情変化）
+  screenEl.addEventListener('click', () => {
+    playPyoiSound();
+    spawnFloatingHearts();
+
+    screenEl.classList.add('pet-squish');
+    setTimeout(() => screenEl.classList.remove('pet-squish'), 180);
+
+    const targetMood = moodIndex === 1 ? 2 : 1;
+    blinkOnce(() => {
+      applyMood(targetMood);
+      if (hintLabel) {
+        hintLabel.textContent = targetMood === 1 ? 'Happy!' : 'Muhihi!';
+        setTimeout(() => { hintLabel.textContent = '(Click screen!)'; }, 1100);
+      }
+    });
+  });
+
+  // MOODボタンで順番に切り替え
+  if (moodBtn) {
+    moodBtn.addEventListener('click', () => {
+      blinkOnce(() => applyMood(moodIndex + 1));
+    });
+  }
+
+  applyMood(0);
+  scheduleRandomBlink();
+  scheduleRandomMood();
+})();
