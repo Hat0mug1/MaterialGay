@@ -1267,9 +1267,7 @@ a:hover {
   display: none;
 }
 
-.pet-fs-exit-btn {
-  display: none;
-}
+
 
 @media (max-width: 900px) {
   .pet-mobile-only {

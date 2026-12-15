@@ -646,10 +646,8 @@ supabaseClient.auth.getSession().then(({ data, error }) => {
   const hintLabel = document.getElementById('pet-action-hint');
 
 
-  // スマホ限定：横画面フルスクリーンペットモード
+  // スマホ限定：横画面フルスクリーンペットモード（ボタン非表示・回転で自動切替）
   const wideBtn = document.getElementById('pet-wide-btn');
-  const exitFsBtn = document.getElementById('pet-fullscreen-exit');
-  let manualExitOnLandscape = false;
 
   function setPetFullscreen(active) {
     if (window.innerWidth > 900) {
@@ -661,32 +659,25 @@ supabaseClient.auth.getSession().then(({ data, error }) => {
 
   if (wideBtn) {
     wideBtn.addEventListener('click', () => {
-      manualExitOnLandscape = false;
       setPetFullscreen(true);
     });
   }
 
-  if (exitFsBtn) {
-    exitFsBtn.addEventListener('click', (e) => {
-      e.stopPropagation(); // 画面クリック（なでなで反応）を発火させない
-      manualExitOnLandscape = true;
+  // 縦向きのままWIDEで開いたとき用の保険（ダブルタップで解除）
+  screenEl.addEventListener('dblclick', () => {
+    if (document.body.classList.contains('pet-fullscreen-active') && window.innerWidth <= window.innerHeight) {
       setPetFullscreen(false);
-    });
-  }
+    }
+  });
 
-  // スマホを横向きにしたら自動で全画面化、縦向きに戻したら解除
+  // スマホを横向きにしたら自動で全画面化、縦向きに戻したら自動解除
   function syncLandscapePetMode() {
     if (window.innerWidth > 900) {
       document.body.classList.remove('pet-fullscreen-active');
       return;
     }
     const isLandscape = window.innerWidth > window.innerHeight;
-    if (isLandscape) {
-      if (!manualExitOnLandscape) setPetFullscreen(true);
-    } else {
-      manualExitOnLandscape = false;
-      setPetFullscreen(false);
-    }
+    setPetFullscreen(isLandscape);
   }
 
   window.addEventListener('resize', syncLandscapePetMode);
