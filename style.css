@@ -779,6 +779,10 @@ a:hover {
   .date-wheel-panel { grid-template-columns: 1fr 1fr; }
   .wheel-select { height: 36px; font-size: 12px; }
 }
+
+
+
+
 /* ==========================================
    iMac G3 Translucent CRT Pet Widget (Pop Colors)
    ========================================== */
@@ -1366,6 +1370,8 @@ a:hover {
     border-color: rgba(255, 255, 255, 0.25);
   }
 }
+
+
 /* ==========================================
    Train Status Ticker (最後まで流れ切るアニメーション)
    ========================================== */
@@ -1433,46 +1439,18 @@ a:hover {
    スマホ表示（〜860px）：配置順＆サイズ調整
    ========================================== */
 @media (max-width: 860px) {
-  html,
-  body {
-    max-width: 100vw;
-    overflow-x: hidden;
-  }
-
-  .page-wrapper {
-    width: 100%;
-    max-width: 100%;
-    padding: 4px 6px 80px;
-  }
-
-  body {
-    font-size: 12px;
-  }
-
-  /* 7-Day Forecast のすぐ下に Train Status を並べるため縦フレックス化 */
   .dense-3col {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    width: 100%;
-    max-width: 100%;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
   }
 
   .left-sidebar,
   .center-column,
   .right-sidebar {
-    display: contents;
+    display: contents !important;
   }
 
-  .left-sidebar > *,
-  .center-column > *,
-  .right-sidebar > * {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-  }
-
-  /* 表示順の指定 */
   .left-sidebar > * { order: 10; }
   .welcome-strip { order: 11; }
   #weather-hero { order: 12; }
@@ -1482,10 +1460,18 @@ a:hover {
   .right-sidebar > *:not(#train-sec) { order: 16; }
   .center-column > section:not(#hourly-sec):not(#weekly-sec) { order: 17; }
 
-  /* スマホで流れる文字が速すぎ・遅すぎに感じたら秒数（11s）を調整 */
-  .train-ticker-text:not(.is-static) {
-    animation-duration: 10s;
+  .train-ticker-wrap {
+    display: block !important;
+    width: 100% !important;
+    overflow: hidden !important;
   }
+
+  .train-ticker-text:not(.is-static) {
+    display: inline-block !important;
+    width: max-content !important;
+    animation: trainMarqueeFull 10s linear infinite !important;
+  }
+}
 
   /* System Clock はみ出し防止 */
   .clock-box {
@@ -1524,6 +1510,3 @@ a:hover {
     font-size: 17px;
   }
 }
-
-
-
