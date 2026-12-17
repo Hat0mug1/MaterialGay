@@ -15,7 +15,7 @@ body {
 }
 
 a {
-  color: #003399;
+  color: #0364b9;
   text-decoration: underline;
 }
 
@@ -71,7 +71,7 @@ a:hover {
   font-family: "Times New Roman", Times, serif;
   font-size: 12px;
   font-weight: bold;
-  color: #f1f1f1;
+  color: #f0f0f0;
 }
 
 /* Folder Tabs (Tight & Punchy) */
@@ -79,12 +79,12 @@ a:hover {
   display: flex;
   flex-wrap: wrap;
   gap: 1px;
-  border-bottom: 3px solid #004d96;
+  border-bottom: 3px solid #004c91;
 }
 
 .folder-tabs .tab {
   font-family: Arial, Helvetica, sans-serif;
-  background: linear-gradient(to bottom, #1b6ec2 0%, #004c91 100%);
+  background: linear-gradient(to bottom, #d0dafc 0%, #004c91 100%);
   color: #ffffff;
   text-decoration: none;
   font-weight: bold;
