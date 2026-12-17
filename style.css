@@ -1366,16 +1366,23 @@ a:hover {
     border-color: rgba(255, 255, 255, 0.25);
   }
 }
-
 /* ==========================================
    Train Status Ticker Box (Tozai / Seibu-Ikebukuro / Marunouchi)
    ========================================== */
+.train-status-box {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .train-ticker-wrap {
+  width: 100%;
+  max-width: 100%;
   background-color: #0b1320;
   border: 1px inset #667788;
   padding: 5px 6px;
   overflow: hidden;
   white-space: nowrap;
+  box-sizing: border-box;
 }
 
 .train-ticker-text {
@@ -1420,4 +1427,17 @@ a:hover {
     transform: translateX(-100%);
   }
 }
+
+@media (max-width: 860px) {
+  .dense-3col {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 100%;
+  }
+  .dense-3col > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
 
