@@ -1373,7 +1373,7 @@ a:hover {
 
 
 /* ==========================================
-   Train Status Ticker (最後まで流れ切るアニメーション)
+   Train Status Ticker Box (Tozai / Seibu-Ikebukuro / Marunouchi)
    ========================================== */
 .train-status-box {
   min-width: 0;
@@ -1387,27 +1387,26 @@ a:hover {
   border: 1px inset #667788;
   padding: 5px 6px;
   overflow: hidden;
+  white-space: nowrap;
   box-sizing: border-box;
 }
 
 .train-ticker-text {
   display: inline-block;
-  width: max-content;
-  white-space: nowrap;
   font-family: Arial, Helvetica, sans-serif;
   font-size: 11px;
   font-weight: bold;
   letter-spacing: 0.2px;
   color: #7dff9b;
-  will-change: transform;
-  animation: trainMarqueeFull 11s linear infinite;
+  padding-left: 100%;
+  animation: trainMarquee 12s linear infinite;
 }
 
 .train-ticker-text.is-static {
-  width: auto;
+  padding-left: 0;
+  animation: none;
   white-space: normal;
   line-height: 1.35;
-  animation: none;
 }
 
 .train-line-tozai {
@@ -1426,17 +1425,30 @@ a:hover {
   color: #86efac;
 }
 
-@keyframes trainMarqueeFull {
+@keyframes trainMarquee {
   0% {
-    transform: translateX(100%);
+    transform: translateX(0);
   }
   100% {
     transform: translateX(-100%);
   }
 }
 
+@media (max-width: 860px) {
+  .dense-3col {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 100%;
+  }
+  .dense-3col > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+
 /* ==========================================
-   スマホ表示（〜860px）：元の1列レイアウトに戻す
+   スマホ表示（〜860px）の全体サイズ＆はみ出し調整
    ========================================== */
 @media (max-width: 860px) {
   html,
@@ -1451,24 +1463,12 @@ a:hover {
     padding: 4px 6px 80px;
   }
 
+  /* 全体がズームしたように大きく見えないように少し引き締める */
   body {
     font-size: 12px;
   }
 
-  .dense-3col {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 10px !important;
-  }
-
-  .left-sidebar,
-  .center-column,
-  .right-sidebar {
-    display: block !important;
-    width: 100%;
-    min-width: 0;
-  }
-
+  /* System Clock が右にはみ出すのを防ぐ */
   .clock-box {
     max-width: 100%;
     overflow: hidden;
@@ -1483,6 +1483,7 @@ a:hover {
     font-size: 15px;
   }
 
+  /* ヘッダー・タブ・検索バーもスマホ幅に収める */
   .custom-logo-img {
     height: 44px;
   }
