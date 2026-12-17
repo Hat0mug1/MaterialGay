@@ -325,7 +325,8 @@ async function migrateOldLocalTasks(user) {
   }
 }
 
-async function loadLists() {
+
+async function loadLists(skipDayCheck = false) {
   if (!currentUser) return;
   const { data, error } = await supabaseClient
     .from('portal_tasks')
@@ -344,7 +345,62 @@ async function loadLists() {
     if (portalLists[item.category]) portalLists[item.category].push(item);
   });
   renderLists();
+
+  if (!skipDayCheck) {
+    await cleanupCompletedTodoOnNewDay(false);
+  }
 }
+
+setInterval(() => {
+  if (currentUser) {
+    cleanupCompletedTodoOnNewDay(true);
+  }
+}, 60 * 1000);
+
+
+function getLocalDayKey(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+async function cleanupCompletedTodoOnNewDay(forceReload = false) {
+  if (!currentUser) return;
+
+  const todayKey = getLocalDayKey();
+  const storageKey = `portal_todo_day_${currentUser.id}`;
+  const lastDayKey = localStorage.getItem(storageKey);
+
+  if (!lastDayKey) {
+    localStorage.setItem(storageKey, todayKey);
+    return;
+  }
+
+  if (lastDayKey !== todayKey) {
+    localStorage.setItem(storageKey, todayKey);
+
+    const hasDoneTodo = ['urgent', 'later'].some(cat =>
+      (portalLists[cat] || []).some(item => item.done)
+    );
+
+    if (hasDoneTodo || forceReload) {
+      const { error } = await supabaseClient
+        .from('portal_tasks')
+        .delete()
+        .eq('user_id', currentUser.id)
+        .in('category', ['urgent', 'later'])
+        .eq('done', true);
+
+      if (error) {
+        console.error('Could not clean up completed tasks:', error);
+        return;
+      }
+      await loadLists(true);
+    }
+  }
+}
+
 
 async function handleSignUp() {
   const email = authEmail.value.trim();
@@ -887,4 +943,116 @@ supabaseClient.auth.getSession().then(({ data, error }) => {
   applyMood(0);
   scheduleRandomBlink();
   scheduleRandomMood();
+})();
+
+// ==========================================
+// 7. Train Status Monitor (ODPT API)
+// ==========================================
+(function initTrainStatusMonitor() {
+  const ODPT_CONSUMER_KEY = 'waxpvxu1xhaogp4h2fqofip394cinnxq94bxnl8h63k2sf3nnqm75imklo7xkc59';
+  const PLACEHOLDER_KEY = 'YOUR_ODPT_CONSUMER_KEY';
+  const tickerEl = document.getElementById('train-ticker');
+  if (!tickerEl) return;
+
+  const WATCH_LINES = [
+    {
+      key: 'tozai',
+      operator: 'odpt.Operator:TokyoMetro',
+      railway: 'odpt.Railway:TokyoMetro.Tozai',
+      label: 'Tozai Line',
+      cssClass: 'train-line-tozai'
+    },
+    {
+      key: 'seibu',
+      operator: 'odpt.Operator:Seibu',
+      railway: 'odpt.Railway:Seibu.Ikebukuro',
+      label: 'Seibu Ikebukuro Line',
+      cssClass: 'train-line-seibu'
+    },
+    {
+      key: 'marunouchi',
+      operator: 'odpt.Operator:TokyoMetro',
+      railway: 'odpt.Railway:TokyoMetro.Marunouchi',
+      label: 'Marunouchi Line',
+      cssClass: 'train-line-marunouchi'
+    }
+  ];
+
+  function detectIssueType(textJa = '', statusText = '') {
+    const combined = `${statusText} ${textJa}`;
+    if (!combined.trim()) return null;
+    if (/運休|運転見合わせ|見合わせ|suspend/i.test(combined)) return 'SUSPENDED';
+    if (/遅延|遅れ|ダイヤ乱れ|delay/i.test(combined)) return 'DELAY';
+    if (/平常|おおむね平常|通常通り|normal/i.test(combined)) return null;
+    return 'INFO';
+  }
+
+  function renderTrainTicker(alerts) {
+    tickerEl.classList.remove('is-static');
+
+    if (!alerts.length) {
+      tickerEl.innerHTML = `<span class="train-line-usual">★ ALL LINES USUAL — Tozai, Seibu Ikebukuro &amp; Marunouchi running normally ★</span>`;
+      return;
+    }
+
+    const parts = alerts.map(item => {
+      const stateWord = item.issueType === 'SUSPENDED' ? 'SUSPENDED!' : 'DELAY!';
+      return `<span class="${item.cssClass}">▲ ${item.label} ${stateWord}</span>`;
+    });
+
+    tickerEl.innerHTML = parts.join(' &nbsp;/&nbsp; ');
+  }
+
+  async function fetchOperatorTrainInfo(operator) {
+    const url = `https://api.odpt.org/api/v4/odpt:TrainInformation?odpt:operator=${encodeURIComponent(operator)}&acl:consumerKey=${encodeURIComponent(ODPT_CONSUMER_KEY)}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`ODPT HTTP ${res.status}`);
+    return res.json();
+  }
+
+  async function updateTrainStatus() {
+    if (!ODPT_CONSUMER_KEY || ODPT_CONSUMER_KEY === PLACEHOLDER_KEY) {
+      tickerEl.classList.add('is-static');
+      tickerEl.innerHTML = `<span class="train-line-tozai">Tozai</span> / <span class="train-line-seibu">Seibu Ikebukuro</span> / <span class="train-line-marunouchi">Marunouchi</span>: Set ODPT key`;
+      return;
+    }
+
+    try {
+      const [metroList, seibuList] = await Promise.all([
+        fetchOperatorTrainInfo('odpt.Operator:TokyoMetro'),
+        fetchOperatorTrainInfo('odpt.Operator:Seibu')
+      ]);
+
+      const allRecords = [...(Array.isArray(metroList) ? metroList : []), ...(Array.isArray(seibuList) ? seibuList : [])];
+      const alerts = [];
+
+      WATCH_LINES.forEach(line => {
+        const matched = allRecords.find(rec => rec['odpt:railway'] === line.railway);
+        if (!matched) return;
+
+        const textJa =
+          (typeof matched['odpt:trainInformationText'] === 'object' && matched['odpt:trainInformationText']?.ja) ||
+          (typeof matched['odpt:trainInformationText'] === 'string' && matched['odpt:trainInformationText']) ||
+          '';
+        const statusText =
+          (typeof matched['odpt:trainInformationStatus'] === 'object' && matched['odpt:trainInformationStatus']?.ja) ||
+          (typeof matched['odpt:trainInformationStatus'] === 'string' && matched['odpt:trainInformationStatus']) ||
+          '';
+
+        const issueType = detectIssueType(textJa, statusText);
+        if (issueType) {
+          alerts.push({ ...line, issueType });
+        }
+      });
+
+      renderTrainTicker(alerts);
+    } catch (err) {
+      console.error('Train status fetch error:', err);
+      tickerEl.classList.add('is-static');
+      tickerEl.textContent = 'Train feed unavailable';
+    }
+  }
+
+  updateTrainStatus();
+  setInterval(updateTrainStatus, 2 * 60 * 1000);
 })();
