@@ -1400,7 +1400,8 @@ a:hover {
   font-weight: bold;
   letter-spacing: 0.2px;
   color: #7dff9b;
-  padding-left: 0;
+  padding-left: 100%;
+  box-sizing: content-box;
   will-change: transform;
   animation: trainMarquee 9s linear infinite;
 }
@@ -1430,10 +1431,10 @@ a:hover {
 
 @keyframes trainMarquee {
   0% {
-    transform: translateX(100%);
+    transform: translateX(0);
   }
   100% {
-    transform: translateX(-115%);
+    transform: translateX(-100%);
   }
 }
 
