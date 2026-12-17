@@ -1436,44 +1436,39 @@ a:hover {
 }
 
 /* ==========================================
-   スマホ表示（〜860px）：配置順＆サイズ調整
+   スマホ表示（〜860px）：元の1列レイアウトに戻す
    ========================================== */
 @media (max-width: 860px) {
+  html,
+  body {
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+
+  .page-wrapper {
+    width: 100%;
+    max-width: 100%;
+    padding: 4px 6px 80px;
+  }
+
+  body {
+    font-size: 12px;
+  }
+
   .dense-3col {
-    display: flex !important;
-    flex-direction: column !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
     gap: 10px !important;
   }
 
   .left-sidebar,
   .center-column,
   .right-sidebar {
-    display: contents !important;
-  }
-
-  .left-sidebar > * { order: 10; }
-  .welcome-strip { order: 11; }
-  #weather-hero { order: 12; }
-  #hourly-sec { order: 13; }
-  #weekly-sec { order: 14; }
-  #train-sec { order: 15; }
-  .right-sidebar > *:not(#train-sec) { order: 16; }
-  .center-column > section:not(#hourly-sec):not(#weekly-sec) { order: 17; }
-
-  .train-ticker-wrap {
     display: block !important;
-    width: 100% !important;
-    overflow: hidden !important;
+    width: 100%;
+    min-width: 0;
   }
 
-  .train-ticker-text:not(.is-static) {
-    display: inline-block !important;
-    width: max-content !important;
-    animation: trainMarqueeFull 10s linear infinite !important;
-  }
-}
-
-  /* System Clock はみ出し防止 */
   .clock-box {
     max-width: 100%;
     overflow: hidden;
